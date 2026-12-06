@@ -7,9 +7,15 @@ import { BookOpen, Database, FilePlus2, LayoutDashboard, LogOut, Search, ShieldC
 const ADMIN_EMAIL = 'rohit.fcg123@gmail.com';
 const empty = { course: 'CMA Final', group: 'Group 3', subject: '', chapter: '', source: 'MCQ Bank', attempt: '', marks: '2', question: '', options: ['', '', '', ''], correct: 'A', explanation: '', modelAnswer: '' };
 const subjects = {
-  'CMA Foundation': ['Business Laws and Business Communication', 'Financial and Cost Accounting', 'Business Mathematics and Statistics', 'Business Economics and Management'],
-  'CMA Intermediate': ['Business Laws and Ethics', 'Financial Accounting', 'Direct and Indirect Taxation', 'Cost Accounting', 'Operations Management and Strategic Management', 'Corporate Accounting and Auditing', 'Financial Management and Business Data Analytics', 'Management Accounting'],
-  'CMA Final': ['Corporate and Economic Laws', 'Strategic Financial Management', 'Direct Tax Laws and International Taxation', 'Strategic Cost Management', 'Cost and Management Audit', 'Corporate Financial Reporting', 'Strategic Performance Management and Business Valuation', 'Risk Management in Banking and Insurance', 'Entrepreneurship and Start-up']
+  'CMA Foundation': { 'Foundation': ['Business Laws and Business Communication', 'Financial and Cost Accounting', 'Business Mathematics and Statistics', 'Business Economics and Management'] },
+  'CMA Intermediate': {
+    'Group 1': ['Business Laws and Ethics', 'Financial Accounting', 'Direct and Indirect Taxation', 'Cost Accounting'],
+    'Group 2': ['Operations Management and Strategic Management', 'Corporate Accounting and Auditing', 'Financial Management and Business Data Analytics', 'Management Accounting']
+  },
+  'CMA Final': {
+    'Group 3': ['Corporate and Economic Laws', 'Strategic Financial Management', 'Direct Tax Laws and International Taxation', 'Strategic Cost Management'],
+    'Group 4': ['Cost and Management Audit', 'Corporate Financial Reporting', 'Strategic Performance Management and Business Valuation', 'Risk Management in Banking and Insurance', 'Entrepreneurship and Start-up']
+  }
 };
 const groups = { 'CMA Foundation': ['Foundation'], 'CMA Intermediate': ['Group 1', 'Group 2'], 'CMA Final': ['Group 3', 'Group 4'] };
 
@@ -151,7 +157,7 @@ function App() {
           <form onSubmit={saveQuestion}><div className="section-label">QUESTION CLASSIFICATION</div><div className="form-grid">
             <Field label="Course"><select value={form.course} onChange={e => {const c=e.target.value;update('course',c);update('group',groups[c][0]);update('subject','');}}>{Object.keys(subjects).map(s=><option key={s}>{s}</option>)}</select></Field>
             <Field label="Group / Level"><select value={form.group} onChange={e=>update('group',e.target.value)}>{groups[form.course].map(g=><option key={g}>{g}</option>)}</select></Field>
-            <Field label="Subject"><select required value={form.subject} onChange={e=>update('subject',e.target.value)}><option value="">Select subject</option>{subjects[form.course].map(s=><option key={s}>{s}</option>)}</select></Field>
+            <Field label="Subject"><select required value={form.subject} onChange={e=>update('subject',e.target.value)}><option value="">Select subject</option>{subjects[form.course][form.group].map(s=><option key={s}>{s}</option>)}</select></Field>
             <Field label="Chapter"><input required value={form.chapter} onChange={e=>update('chapter',e.target.value)} placeholder="Enter chapter name / number"/></Field>
             <Field label="Question source"><select value={form.source} onChange={e=>update('source',e.target.value)}><option>MCQ Bank</option><option>PYQ</option></select></Field>
             {form.source === 'PYQ' && <Field label="Exam attempt / year"><input value={form.attempt} onChange={e=>update('attempt',e.target.value)} placeholder="e.g. December 2025" required/></Field>}
