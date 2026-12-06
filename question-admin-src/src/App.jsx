@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import * as XLSX from 'xlsx';
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import { addDoc, collection, getDocs, serverTimestamp, setDoc, doc } from 'firebase/firestore';
 import { auth, db, googleProvider } from './firebase';
-import { BookOpen, Database, FilePlus2, LayoutDashboard, LogOut, Search, ShieldCheck, Upload, Menu, X } from 'lucide-react';
+import { BookOpen, Database, FilePlus2, LayoutDashboard, LogOut, Search, ShieldCheck, Upload, Menu, X, Bold, Italic, Underline, Superscript, Subscript, List, ListOrdered, Table2, AlignLeft, AlignCenter, AlignRight, Undo2, Redo2, Eraser, Download, FileSpreadsheet } from 'lucide-react';
 
 const ADMIN_EMAIL = 'rohit.fcg123@gmail.com';
 const empty = { course: 'CMA Final', group: 'Group 3', subject: '', chapter: '', source: 'MCQ Bank', attempt: '', marks: '2', question: '', options: ['', '', '', ''], correct: 'A', explanation: '', modelAnswer: '' };
@@ -31,6 +32,11 @@ function App() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [mobileNav, setMobileNav] = useState(false);
+  const [importKind, setImportKind] = useState('mcq');
+  const [previewRows, setPreviewRows] = useState([]);
+  const [importErrors, setImportErrors] = useState([]);
+  const [importBusy, setImportBusy] = useState(false);
+  const fileRef = useRef(null);
 
   useEffect(() => onAuthStateChanged(auth, current => {
     setUser(current && current.email?.toLowerCase() === ADMIN_EMAIL ? current : null);
@@ -75,6 +81,65 @@ function App() {
 
   function update(key, value) { setForm(prev => ({ ...prev, [key]: value })); }
   function updateOption(i, value) { setForm(prev => ({ ...prev, options: prev.options.map((v,n) => n === i ? value : v) })); }
+
+  function downloadTemplate(format, type) {
+    const headers = ['kind','course','group','subject','chapter','source','attempt','marks','question','optionA','optionB','optionC','optionD','correctOption','explanation','modelAnswer'];
+    const example = type === 'mcq'
+      ? ['mcq','CMA Final','Group 3','Strategic Financial Management','Security Analysis','PYQ','December 2025',2,'A sample MCQ question?','Option A','Option B','Option C','Option D','B','Sample explanation','']
+      : ['subjective','CMA Final','Group 3','Strategic Financial Management','Bond Valuation','PYQ','December 2025',8,'A sample descriptive question.','','','','','','','Write the model answer here.'];
+    const rows = [headers, example];
+    const base = `cma-zone-${type}-questions-template`;
+    if (format === 'json') {
+      const obj = Object.fromEntries(headers.map((h,i)=>[h,example[i]]));
+      const blob = new Blob([JSON.stringify([obj],null,2)],{type:'application/json'}); saveBlob(blob,`${base}.json`);
+    } else if (format === 'csv') {
+      const csv = rows.map(row=>row.map(v=>'"'+String(v ?? '').replaceAll('"','""')+'"').join(',')).join('\\r\\n');
+      saveBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),`${base}.csv`);
+    } else {
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),type === 'mcq' ? 'MCQ Questions' : 'Subjective Questions');
+      XLSX.writeFile(wb,`${base}.xlsx`);
+    }
+  }
+
+  function saveBlob(blob, name) { const url=URL.createObjectURL(blob); const link=document.createElement('a'); link.href=url; link.download=name; link.click(); URL.revokeObjectURL(url); }
+
+  async function readImportFile(file) {
+    setPreviewRows([]); setImportErrors([]);
+    try {
+      let rows;
+      if (file.name.toLowerCase().endsWith('.json')) rows = JSON.parse(await file.text());
+      else { const wb = XLSX.read(await file.arrayBuffer(),{type:'array'}); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}); }
+      if (!Array.isArray(rows)) throw new Error('JSON must contain an array of question objects.');
+      const normalized = rows.map((r,i)=>({ ...r, _row:i+2, kind:String(r.kind || importKind).toLowerCase().includes('subject') ? 'subjective' : 'mcq' }));
+      const errors=[];
+      normalized.forEach((r,i)=>{
+        if (!r.course || !r.group || !r.subject || !r.chapter || !r.question) errors.push(`Row ${r._row}: course, group, subject, chapter and question are required.`);
+        if (r.kind === 'mcq' && (!r.optionA || !r.optionB || !r.optionC || !r.optionD || !['A','B','C','D'].includes(String(r.correctOption).toUpperCase()))) errors.push(`Row ${r._row}: MCQ needs optionA–optionD and correctOption A/B/C/D.`);
+        if (r.kind === 'subjective' && !r.modelAnswer) errors.push(`Row ${r._row}: subjective question needs modelAnswer.`);
+      });
+      setPreviewRows(normalized); setImportErrors(errors);
+    } catch(e) { setImportErrors([`Could not read file: ${e.message}`]); }
+  }
+
+  async function importQuestions() {
+    if (!user || !previewRows.length || importErrors.length) return;
+    setImportBusy(true); setNotice('');
+    try {
+      for (const r of previewRows) {
+        const kind = r.kind;
+        const bank = kind === 'mcq' ? 'mcqQuestions' : 'subjectiveQuestions';
+        const payload = {course:r.course,group:r.group,subject:r.subject,chapter:String(r.chapter),source:r.source || 'MCQ Bank',attempt:r.source === 'PYQ' ? String(r.attempt || '') : '',marks:Number(r.marks)||0,q:String(r.question),type:kind,status:'draft',createdBy:user.uid,createdByEmail:user.email,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),schemaVersion:1};
+        if (kind === 'mcq') payload.options = ['A','B','C','D'].map(k=>({id:k,text:String(r['option'+k])}));
+        const created = await addDoc(collection(db,bank),payload);
+        const answer = kind === 'mcq' ? {questionId:created.id,bank,correctOption:String(r.correctOption).toUpperCase(),explanation:String(r.explanation || ''),createdAt:serverTimestamp()} : {questionId:created.id,bank,modelAnswer:String(r.modelAnswer),createdAt:serverTimestamp()};
+        await setDoc(doc(db,'questionAnswerKeys',created.id),answer);
+        await addDoc(collection(db,'questionAdminAudit'),{action:'QUESTION_BULK_IMPORTED',questionId:created.id,bank,adminUid:user.uid,adminEmail:user.email,createdAt:serverTimestamp()});
+      }
+      setNotice(`${previewRows.length} questions imported as drafts.`); setPreviewRows([]); setImportErrors([]); if(fileRef.current) fileRef.current.value=''; await loadQuestions();
+    } catch(e) { setNotice('Bulk import stopped: '+e.message+'. Some earlier rows may already have been saved; check the bank before retrying.'); await loadQuestions(); }
+    finally { setImportBusy(false); }
+  }
 
   async function saveQuestion(e) {
     e.preventDefault();
@@ -153,7 +218,7 @@ function App() {
           <section className="panel"><div className="panel-head"><div><h3>Content workflow</h3><p className="muted">Questions are saved as drafts and are not student-visible.</p></div><span className="pill">Draft-first publishing</span></div><div className="workflow"><div><b>01</b><strong>Add question</strong><span>Enter course, paper, chapter and content.</span></div><div><b>02</b><strong>Review bank</strong><span>Verify question and answer key.</span></div><div><b>03</b><strong>Publish</strong><span>Publishing controls will be enabled after security rules are configured.</span></div></div></section>
           <section className="panel"><div className="panel-head"><div><h3>Recent questions</h3><p className="muted">Latest records from both central banks.</p></div><button className="text-btn" onClick={() => setPage('bank')}>View all →</button></div><QuestionRows rows={questions.slice(0,5)}/></section>
         </>}
-        {page === 'add' && <><div className="page-intro"><h1>Create question</h1><p className="muted">Each submission creates one question in the relevant central bank.</p></div><div className="panel form-panel"><div className="type-switch"><button className={kind === 'mcq' ? 'selected' : ''} onClick={() => setKind('mcq')}>MCQ Question</button><button className={kind === 'subjective' ? 'selected' : ''} onClick={() => setKind('subjective')}>Subjective Question</button></div>
+        {page === 'add' && <><div className="page-intro"><h1>Create question</h1><p className="muted">Add one question manually or import a prepared batch.</p></div><section className="panel import-panel"><div className="panel-head"><div><h3>Bulk upload questions</h3><p className="muted">Supported formats: JSON, CSV and Excel (.xlsx). Download a sample first.</p></div><FileSpreadsheet size={22}/></div><div className="import-controls"><label className="field"><span>Template type</span><select value={importKind} onChange={e=>setImportKind(e.target.value)}><option value="mcq">MCQ questions</option><option value="subjective">Subjective questions</option></select></label><div className="template-buttons"><button type="button" className="secondary" onClick={()=>downloadTemplate('json',importKind)}><Download size={15}/> JSON sample</button><button type="button" className="secondary" onClick={()=>downloadTemplate('csv',importKind)}><Download size={15}/> CSV sample</button><button type="button" className="secondary" onClick={()=>downloadTemplate('xlsx',importKind)}><Download size={15}/> Excel sample</button></div></div><div className="upload-drop"><input ref={fileRef} type="file" accept=".json,.csv,.xlsx" onChange={e=>e.target.files?.[0] && readImportFile(e.target.files[0])}/><span>Choose a JSON, CSV or XLSX file. The first worksheet is read for Excel files.</span></div>{importErrors.length>0 && <div className="import-errors">{importErrors.map((x,i)=><div key={i}>{x}</div>)}</div>}{previewRows.length>0 && <><p className="muted">Preview: {previewRows.length} records · {previewRows.filter(r=>r.kind==='mcq').length} MCQ · {previewRows.filter(r=>r.kind==='subjective').length} subjective</p><div className="import-preview">{previewRows.slice(0,5).map(r=><div key={r._row}>Row {r._row}: <b>{r.kind.toUpperCase()}</b> — {String(r.question).slice(0,120)}</div>)}</div><button type="button" className="primary" disabled={importBusy || importErrors.length>0} onClick={importQuestions}><Upload size={16}/>{importBusy?'Importing…':`Import ${previewRows.length} questions as drafts`}</button></>}</section><div className="panel form-panel"><div className="type-switch"><button className={kind === 'mcq' ? 'selected' : ''} onClick={() => setKind('mcq')}>MCQ Question</button><button className={kind === 'subjective' ? 'selected' : ''} onClick={() => setKind('subjective')}>Subjective Question</button></div>
           <form onSubmit={saveQuestion}><div className="section-label">QUESTION CLASSIFICATION</div><div className="form-grid">
             <Field label="Course"><select value={form.course} onChange={e => {const c=e.target.value;update('course',c);update('group',groups[c][0]);update('subject','');}}>{Object.keys(subjects).map(s=><option key={s}>{s}</option>)}</select></Field>
             <Field label="Group / Level"><select value={form.group} onChange={e=>update('group',e.target.value)}>{groups[form.course].map(g=><option key={g}>{g}</option>)}</select></Field>
@@ -162,8 +227,8 @@ function App() {
             <Field label="Question source"><select value={form.source} onChange={e=>update('source',e.target.value)}><option>MCQ Bank</option><option>PYQ</option></select></Field>
             {form.source === 'PYQ' && <Field label="Exam attempt / year"><input value={form.attempt} onChange={e=>update('attempt',e.target.value)} placeholder="e.g. December 2025" required/></Field>}
             <Field label="Marks"><input type="number" min="0" step="0.5" value={form.marks} onChange={e=>update('marks',e.target.value)}/></Field>
-          </div><div className="section-label spaced">QUESTION CONTENT</div><Field label="Question text"><textarea required rows="5" value={form.question} onChange={e=>update('question',e.target.value)} placeholder="Write the complete question here…"/></Field>
-          {kind === 'mcq' ? <><div className="section-label spaced">ANSWER OPTIONS</div><div className="option-grid">{form.options.map((o,i)=><Field key={i} label={'Option '+String.fromCharCode(65+i)}><input value={o} onChange={e=>updateOption(i,e.target.value)} placeholder={'Enter option '+String.fromCharCode(65+i)} required/></Field>)}</div><Field label="Correct option"><select value={form.correct} onChange={e=>update('correct',e.target.value)}>{['A','B','C','D'].map(x=><option key={x}>{x}</option>)}</select></Field><Field label="Explanation (optional)"><textarea rows="3" value={form.explanation} onChange={e=>update('explanation',e.target.value)} placeholder="Explain why this option is correct…"/></Field></> : <Field label="Model answer"><textarea required rows="6" value={form.modelAnswer} onChange={e=>update('modelAnswer',e.target.value)} placeholder="Enter the model answer / answer key…"/></Field>}
+          </div><div className="section-label spaced">QUESTION CONTENT</div><Field label="Question text"><RichEditor value={form.question} onChange={v=>update('question',v)} placeholder="Write the complete question here…"/></Field>
+          {kind === 'mcq' ? <><div className="section-label spaced">ANSWER OPTIONS</div><div className="option-grid">{form.options.map((o,i)=><Field key={i} label={'Option '+String.fromCharCode(65+i)}><input value={o} onChange={e=>updateOption(i,e.target.value)} placeholder={'Enter option '+String.fromCharCode(65+i)} required/></Field>)}</div><Field label="Correct option"><select value={form.correct} onChange={e=>update('correct',e.target.value)}>{['A','B','C','D'].map(x=><option key={x}>{x}</option>)}</select></Field><Field label="Explanation (optional)"><RichEditor value={form.explanation} onChange={v=>update('explanation',v)} placeholder="Explain why this option is correct…"/></Field></> : <Field label="Model answer"><RichEditor value={form.modelAnswer} onChange={v=>update('modelAnswer',v)} placeholder="Enter the model answer / answer key…"/></Field>}
           <div className="form-footer"><span className="muted"><ShieldCheck size={15}/> Saved as draft; answer key stored separately.</span><button className="primary" disabled={busy}><Upload size={17}/>{busy ? 'Saving…' : 'Save question'}</button></div></form></div></>}
         {page === 'bank' && <><div className="page-intro"><h1>Central question bank</h1><p className="muted">Browse questions from the MCQ and Subjective banks.</p></div><section className="panel"><div className="toolbar"><div className="searchbox"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search question, subject, chapter…"/></div><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All types</option><option value="mcq">MCQ</option><option value="subjective">Subjective</option></select><button className="secondary" onClick={loadQuestions}>Refresh</button></div><QuestionRows rows={filtered} emptyText="No matching questions found."/></section></>}
       </div>
@@ -171,6 +236,16 @@ function App() {
   </div>;
 }
 
+function RichEditor({value,onChange,placeholder}) {
+  const editor=useRef(null);
+  useEffect(()=>{if(editor.current && editor.current.innerHTML!==value) editor.current.innerHTML=value || '';},[value]);
+  function command(cmd,arg=null){editor.current?.focus();document.execCommand(cmd,false,arg);onChange(editor.current?.innerHTML || '');}
+  function insertTable(){const html='<table border="1"><tbody><tr><td>Heading 1</td><td>Heading 2</td></tr><tr><td>Value</td><td>Value</td></tr></tbody></table><p></p>';command('insertHTML',html);}
+  return <div className="rich-editor"><div className="editor-toolbar">
+    <button type="button" title="Bold" onClick={()=>command('bold')}><Bold size={15}/></button><button type="button" title="Italic" onClick={()=>command('italic')}><Italic size={15}/></button><button type="button" title="Underline" onClick={()=>command('underline')}><Underline size={15}/></button><button type="button" title="Superscript" onClick={()=>command('superscript')}><Superscript size={15}/></button><button type="button" title="Subscript" onClick={()=>command('subscript')}><Subscript size={15}/></button><i/><button type="button" title="Bulleted list" onClick={()=>command('insertUnorderedList')}><List size={15}/></button><button type="button" title="Numbered list" onClick={()=>command('insertOrderedList')}><ListOrdered size={15}/></button><button type="button" title="Insert table" onClick={insertTable}><Table2 size={15}/></button><i/><button type="button" title="Align left" onClick={()=>command('justifyLeft')}><AlignLeft size={15}/></button><button type="button" title="Center" onClick={()=>command('justifyCenter')}><AlignCenter size={15}/></button><button type="button" title="Align right" onClick={()=>command('justifyRight')}><AlignRight size={15}/></button><i/><button type="button" title="Undo" onClick={()=>command('undo')}><Undo2 size={15}/></button><button type="button" title="Redo" onClick={()=>command('redo')}><Redo2 size={15}/></button><button type="button" title="Clear formatting" onClick={()=>command('removeFormat')}><Eraser size={15}/></button><select aria-label="Insert symbol" defaultValue="" onChange={e=>{if(e.target.value)command('insertText',e.target.value);e.target.value='';}}><option value="">Ω Symbols</option>{['₹','%','±','×','÷','≠','≤','≥','∞','∑','√','π','Δ','α','β','θ','∴','∵','→','←','°'].map(s=><option key={s} value={s}>{s}</option>)}</select></div>
+    <div ref={editor} className="rich-edit-area" contentEditable suppressContentEditableWarning data-placeholder={placeholder} onInput={e=>onChange(e.currentTarget.innerHTML)} />
+  </div>;
+}
 function Stat({icon:Icon,label,value}) { return <div className="stat-card"><div className="stat-icon"><Icon size={19}/></div><span>{label}</span><strong>{value}</strong></div>; }
 function Field({label,children}) { return <label className="field"><span>{label}</span>{children}</label>; }
 function QuestionRows({rows,emptyText='No questions uploaded yet.'}) {
