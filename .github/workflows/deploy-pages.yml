@@ -10,9 +10,10 @@ permissions:
   pages: write
   id-token: write
 
+# Do not cancel an active Pages deployment when another commit arrives.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -23,21 +24,30 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
           node-version: 22
+
       - name: Build question admin
         working-directory: question-admin-src
         run: |
           npm install
           npm run build
+
+      # Dependencies are build-time only and must not be included in the public Pages artifact.
+      - name: Remove build dependencies
+        run: rm -rf question-admin-src/node_modules
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
           path: '.'
+
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
