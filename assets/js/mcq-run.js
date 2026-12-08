@@ -73,7 +73,7 @@
     $('prevBtn').style.display = 'none';
     $('nextBtn').textContent = 'BACK TO MCQ PORTAL';
     $('nextBtn').onclick = () => location.replace('mcq.html');
-    $('runStatus').textContent = (reason === 'time' ? 'Time is over. ' : '') + 'Submitted · Correct: ' + result.correct + ' · Wrong/unanswered: ' + result.wrong + ' · Score: ' + result.percentage + '%.';
+    $('runStatus').innerHTML = (reason === 'time' ? 'Time is over. ' : '') + 'Submitted · Correct: ' + result.correct + ' · Wrong/unanswered: ' + result.wrong + ' · Score: ' + result.percentage + '%.' + (setup.source === 'pyq' && setup.subject === 'Strategic Cost Management' && (setup.attempt === 'June 2024' || questions[0]?.attempt === 'June 2024') ? ' <a href="data/answers/scm-p16-june-2024.md" target="_blank" rel="noopener">View suggested answer key</a>' : '');
   };
 
   const resetQuestionTimer = () => {
