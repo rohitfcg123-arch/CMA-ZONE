@@ -197,7 +197,7 @@
         "A only",
         "B only",
         "C only",
-        "None of the above"
+        "(B) and (C) only"
       ],
       "correctAnswer": 3,
       "chapter": "Introduction to Tools for Data Analytics",
