@@ -1,10 +1,10 @@
 # CMA Final — Paper 16: Strategic Cost Management
 
 **Attempt:** June 2025  
-**Source:** User-provided ICMAI suggested answers, Section A, Question 1.  
-**Status:** Answer-key transcription only; MCQ question text/options are being checked separately against the original question paper.
+**Source:** User-provided ICMAI suggested-answer PDF, “P16 (2) june 25.pdf”, Section A, Question 1.  
+**Verification:** All 15 options checked against the original suggested-answer PDF.
 
-| Sub-question | Suggested answer |
+| Sub-question | Verified suggested answer |
 |---|---|
 | 1(i) | B |
 | 1(ii) | D |
@@ -21,5 +21,3 @@
 | 1(xiii) | B |
 | 1(xiv) | A |
 | 1(xv) | A |
-
-**Note:** June 2026 question 1(xi) is printed as **B / D** in the supplied suggested answers; it is preserved as printed rather than forcing a single answer.
