@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 1,
+  "group": "Final Group 3",
+  "subject": "Strategic Cost Management",
+  "paper": "Paper 16",
+  "attempt": "June 2024",
+  "questions": [
+    {
+      "id": "SCM-P16-JUN2024-01",
+      "questionNo": "1(i)",
+      "question": "Which one of the following is true for Blue Ocean Strategy?",
+      "options": [
+        "Beat the competition",
+        "Exploit existing demand",
+        "Make the competition irrelevant",
+        "Make the value-cost trade off"
+      ],
+      "correctAnswer": 2,
+      "chapter": "Introduction to Strategic Cost Management",
+      "marks": 2,
+      "subject": "Strategic Cost Management",
+      "attempt": "June 2024",
+      "source": "PYQ",
+      "questionType": "mcq",
+      "surfaces": [
+        "mcq-pyq",
+        "full-exam"
+      ],
+      "suggestedAnswerSource": "P16 (4) june 24.pdf — Suggested Answers, Section A"
+    },
+    {
+      "id": "SCM-P16-JUN2024-02",
+      "questionNo": "1(ii)",
+      "question": "Which of the following Quality Cost is incurred in the process of uncovering defects?",
+      "options": [
+        "Appraisal Costs",
+        "Prevention Costs",
+        "Internal Failure Costs",
+        "External Failure Costs"
+      ],
+      "correctAnswer": 0,
+      "chapter": "Quality Cost Management",
+      "marks": 2,
+      "subject": "Strategic Cost Management",
+      "attempt": "June 2024",
+      "source": "PYQ",
+      "questionType": "mcq",
+      "surfaces": [
+        "mcq-pyq",
+        "full-exam"
+      ],
+      "suggestedAnswerSource": "P16 (4) june 24.pdf — Suggested Answers, Section A"
+    },
+    {
+      "id": "SCM-P16-JUN2024-03",
+      "questionNo": "1(iii)",
+      "question": "BONAS Ltd. has standard price ₹7.20, actual quantity purchased 3,200 units, standard quantity allowed for actual production 2,900 units and material price variance on purchase (FAV) ₹960. What is the actual purchase price per unit?",
+      "options": [
+        "₹8.50",
+        "₹7.80",
+        "₹6.90",
+        "₹6.50"
+      ],
+      "correctAnswer": 2,
+      "chapter": "Evaluating Performance",
+      "marks": 2,
+      "subject": "Strategic Cost Management",
+      "attempt": "June 2024",
+      "source": "PYQ",
+      "questionType": "mcq",
+      "surfaces": [
+        "mcq-pyq",
+        "full-exam"
+      ],
+      "suggestedAnswerSource": "P16 (4) june 24.pdf — Suggested Answers, Section A"
+    },
+    {
+      "id": "SCM-P16-JUN2024-04",
+      "questionNo": "1(iv)",
+      "question": "The break-even sales of GXT Ltd. are ₹3,75,000 and fixed cost is ₹1,12,500. If margin of safety is 40%, what is its profit?",
+      "options": [
+        "₹80,000",
+        "₹75,000",
+        "₹64,000",
+        "Insufficient information"
+      ],
+      "correctAnswer": 1,
+      "chapter": "Decision Making Techniques",
+      "marks": 2,
+      "subject": "Strategic Cost Management",
+      "attempt": "June 2024",
+      "source": "PYQ",
+      "questionType": "mcq",
+      "surfaces": [
+        "mcq-pyq",
+        "full-exam"
+      ],
+      "suggestedAnswerSource": "P16 (4) june 24.pdf — Suggested Answers, Section A"
+    },
+    {
+      "id": "SCM-P16-JUN2024-05",
+      "questionNo": "1(v)",
+      "question": "The payoff matrix for Player A is [[3, −1, 4], [−1, 8, 2], [16, 8, 6]]. What is the value of the game to Player A using the Maximin–Minimax Principle?",
+      "options": [
+        "6",
+        "8",
+        "16",
+        "None of the above"
+      ],
+      "correctAnswer": 0,
+      "chapter": "Game theory",
+      "marks": 2,
+      "subject": "Strategic Cost Management",
+      "attempt": "June 2024",
+      "source": "PYQ",
+      "questionType": "mcq",
+      "surfaces": [
+        "mcq-pyq",
+        "full-exam"
+      ],
+      "suggestedAnswerSource": "P16 (4) june 24.pdf — Suggested Answers, Section A"
+    },
+    {
+      "id": "SCM-P16-JUN2024-06",
+      "questionNo": "1(vi)",
+      "question": "BENT Ltd. can produce 4 lakh units. It can sell 1 lakh units at ₹5,000 each; demand doubles for each ₹500 fall in selling price. If the minimum margin is 25%, what is the target cost per unit at full capacity utilisation?",
+      "options": [
+        "₹4,000",
+        "₹3,200",
+        "₹3,000",
+        "₹2,900"
+      ],
+      "correctAnswer": 2,
+      "chapter": "Decision Making Techniques",
+      "marks": 2,
+      "subject": "Strategic Cost Management",
+      "attempt": "June 2024",
+      "source": "PYQ",
+      "questionType": "mcq",
+      "surfaces": [
+        "mcq-pyq",
+        "full-exam"
+      ],
+      "suggestedAnswerSource": "P16 (4) june 24.pdf — Suggested Answers, Section A"
+    },
+    {
+      "id": "SCM-P16-JUN2024-07",
+      "questionNo": "1(vii)",
+      "question": "DOXT Ltd. takes 30 hours for the first unit and expects an 85% learning curve (index 0.2345). The learning period ends after 200 units. Given 199^-0.2345 = 0.28901, 200^-0.2345 = 0.28867 and 201^-0.2345 = 0.28834, what time per unit should be used for the quotation?",
+      "options": [
+        "6.63 hours",
+        "10.34 hours",
+        "11.50 hours",
+        "None of the above"
+      ],
+      "correctAnswer": 0,
+      "chapter": "Learning Curve",
+      "marks": 2,
+      "subject": "Strategic Cost Management",
+      "attempt": "June 2024",
+      "source": "PYQ",
+      "questionType": "mcq",
+      "surfaces": [
+        "mcq-pyq",
+        "full-exam"
+      ],
+      "suggestedAnswerSource": "P16 (4) june 24.pdf — Suggested Answers, Section A"
+    },
+    {
+      "id": "SCM-P16-JUN2024-08",
+      "questionNo": "1(viii)",
+      "question": "For 500 units of product X, machine-oriented activity cost is ₹1,35,400 and material-ordering overhead is ₹69,570. Machine hours are 1.50 hours per unit and material orders are 6 per unit. What are the machine-oriented cost per unit and material-ordering cost per unit respectively?",
+      "options": [
+        "₹270.80 and ₹139.14",
+        "₹180.53 and ₹23.19",
+        "₹23.19 and ₹180.53",
+        "₹139.14 and ₹270.80"
+      ],
+      "correctAnswer": 0,
+      "chapter": "Activity Based Management and Just in Time (JIT)",
+      "marks": 2,
+      "subject": "Strategic Cost Management",
+      "attempt": "June 2024",
+      "source": "PYQ",
+      "questionType": "mcq",
+      "surfaces": [
+        "mcq-pyq",
+        "full-exam"
+      ],
+      "suggestedAnswerSource": "P16 (4) june 24.pdf — Suggested Answers, Section A"
+    },
+    {
+      "id": "SCM-P16-JUN2024-09",
+      "questionNo": "1(ix)",
+      "question": "Which of the following is/are NOT features of the Jedox tool? (A) Deployable in cloud, on-premise server or hybrid. (B) BI and Analytics platform. (C) Allows users to easily create and share powerful reports within minutes.",
+      "options": [
+        "A only",
+        "B only",
+        "C only",
+        "None of the above"
+      ],
+      "correctAnswer": 3,
+      "chapter": "Introduction to Tools for Data Analytics",
+      "marks": 2,
+      "subject": "Strategic Cost Management",
+      "attempt": "June 2024",
+      "source": "PYQ",
+      "questionType": "mcq",
+      "surfaces": [
+        "mcq-pyq",
+        "full-exam"
+      ],
+      "suggestedAnswerSource": "P16 (4) june 24.pdf — Suggested Answers, Section A"
+    },
+    {
+      "id": "SCM-P16-JUN2024-10",
+      "questionNo": "1(x)",
+      "question": "A dataset analysis reveals that the profit of a business has reduced for financial year 2022–23. What category of data analytics does this come under?",
+      "options": [
+        "Descriptive Analytics",
+        "Predictive Analytics",
+        "Diagnostic Analytics",
+        "Prescriptive Analytics"
+      ],
+      "correctAnswer": 0,
+      "chapter": "Introduction to Tools for Data Analytics",
+      "marks": 2,
+      "subject": "Strategic Cost Management",
+      "attempt": "June 2024",
+      "source": "PYQ",
+      "questionType": "mcq",
+      "surfaces": [
+        "mcq-pyq",
+        "full-exam"
+      ],
+      "suggestedAnswerSource": "P16 (4) june 24.pdf — Suggested Answers, Section A"
+    },
+    {
+      "id": "SCM-P16-JUN2024-11",
+      "questionNo": "1(xi)",
+      "question": "Job MB requires 800 kg of material. 500 kg is currently in stock; its original price was ₹300, current resale value is ₹200 and replacement price is ₹0.80 per kg. What is the relevant material cost for job MB?",
+      "options": [
+        "₹640",
+        "₹440",
+        "₹300",
+        "None of the above"
+      ],
+      "correctAnswer": 1,
+      "chapter": "Decision Making Techniques",
+      "marks": 2,
+      "subject": "Strategic Cost Management",
+      "attempt": "June 2024",
+      "source": "PYQ",
+      "questionType": "mcq",
+      "surfaces": [
+        "mcq-pyq",
+        "full-exam"
+      ],
+      "suggestedAnswerSource": "P16 (4) june 24.pdf — Suggested Answers, Section A"
+    },
+    {
+      "id": "SCM-P16-JUN2024-12",
+      "questionNo": "1(xii)",
+      "question": "Total revenue is R = (1/3)x³ − x² + 10x + 5. If marginal revenue is 25, what is the quantity (in units)?",
+      "options": [
+        "6",
+        "4",
+        "5",
+        "None of the above"
+      ],
+      "correctAnswer": 2,
+      "chapter": "Business Application of Maxima and Minima",
+      "marks": 2,
+      "subject": "Strategic Cost Management",
+      "attempt": "June 2024",
+      "source": "PYQ",
+      "questionType": "mcq",
+      "surfaces": [
+        "mcq-pyq",
+        "full-exam"
+      ],
+      "suggestedAnswerSource": "P16 (4) june 24.pdf — Suggested Answers, Section A"
+    },
+    {
+      "id": "SCM-P16-JUN2024-13",
+      "questionNo": "1(xiii)",
+      "question": "When a maximisation assignment problem is converted to a minimisation problem, the resultant matrix is called:",
+      "options": [
+        "Profit Matrix",
+        "Regret Matrix",
+        "Cost Matrix",
+        "Dummy Matrix"
+      ],
+      "correctAnswer": 1,
+      "chapter": "Assignment",
+      "marks": 2,
+      "subject": "Strategic Cost Management",
+      "attempt": "June 2024",
+      "source": "PYQ",
+      "questionType": "mcq",
+      "surfaces": [
+        "mcq-pyq",
+        "full-exam"
+      ],
+      "suggestedAnswerSource": "P16 (4) june 24.pdf — Suggested Answers, Section A"
+    },
+    {
+      "id": "SCM-P16-JUN2024-14",
+      "questionNo": "1(xiv)",
+      "question": "The important steps required for the simulation approach in solving a problem are:",
+      "options": [
+        "Test and validate the model",
+        "Design the experiment",
+        "Conduct the experiment",
+        "All of the above"
+      ],
+      "correctAnswer": 3,
+      "chapter": "Simulation",
+      "marks": 2,
+      "subject": "Strategic Cost Management",
+      "attempt": "June 2024",
+      "source": "PYQ",
+      "questionType": "mcq",
+      "surfaces": [
+        "mcq-pyq",
+        "full-exam"
+      ],
+      "suggestedAnswerSource": "P16 (4) june 24.pdf — Suggested Answers, Section A"
+    },
+    {
+      "id": "SCM-P16-JUN2024-15",
+      "questionNo": "1(xv)",
+      "question": "The expected time for an activity is 20 days. The most likely time is 19 days and pessimistic time is 28 days. What is the variance of the activity?",
+      "options": [
+        "1.36",
+        "1.78",
+        "4",
+        "0"
+      ],
+      "correctAnswer": 2,
+      "chapter": "Network analysis - PERT, CPM",
+      "marks": 2,
+      "subject": "Strategic Cost Management",
+      "attempt": "June 2024",
+      "source": "PYQ",
+      "questionType": "mcq",
+      "surfaces": [
+        "mcq-pyq",
+        "full-exam"
+      ],
+      "suggestedAnswerSource": "P16 (4) june 24.pdf — Suggested Answers, Section A"
+    }
+  ]
+}
