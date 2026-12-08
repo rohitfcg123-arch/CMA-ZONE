@@ -73,7 +73,7 @@
     $('prevBtn').style.display = 'none';
     $('nextBtn').textContent = 'BACK TO MCQ PORTAL';
     $('nextBtn').onclick = () => location.replace('mcq.html');
-    $('runStatus').innerHTML = (reason === 'time' ? 'Time is over. ' : '') + 'Submitted · Correct: ' + result.correct + ' · Wrong/unanswered: ' + result.wrong + ' · Score: ' + result.percentage + '%.' + (setup.source === 'pyq' && setup.subject === 'Strategic Cost Management' && (setup.attempt === 'June 2024' || questions[0]?.attempt === 'June 2024') ? ' <a href="data/answers/scm-p16-june-2024.md" target="_blank" rel="noopener">View suggested answer key</a>' : '');
+    const answerKeyFiles = {'June 2024':'june-2024','December 2023':'december-2023','December 2024':'december-2024','June 2025':'june-2025','December 2025':'december-2025','June 2026':'june-2026'}; const answerAttempt = setup.attempt && setup.attempt !== 'all' ? setup.attempt : questions[0]?.attempt; const answerKeyFile = answerKeyFiles[answerAttempt]; const answerKeyLink = setup.source === 'pyq' && setup.subject === 'Strategic Cost Management' && answerKeyFile ? ' <a href="data/answers/scm-p16-' + answerKeyFile + '.md" target="_blank" rel="noopener">View suggested answer key (' + answerAttempt + ')</a>' : ''; $('runStatus').innerHTML = (reason === 'time' ? 'Time is over. ' : '') + 'Submitted · Correct: ' + result.correct + ' · Wrong/unanswered: ' + result.wrong + ' · Score: ' + result.percentage + '%.' + answerKeyLink;
   };
 
   const resetQuestionTimer = () => {
