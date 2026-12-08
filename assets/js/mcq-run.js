@@ -66,14 +66,14 @@
 
   const finish = reason => {
     clearInterval(interval);
-    const wrong=questions.filter((q,i)=>answers[i]!=null&&!isCorrect(q,answers[i])).map(key);writeList('cmaZoneMcqWrong',wrong);const result = { setup, total: questions.length, answered: Object.keys(answers).length, answers, reason, completedAt: new Date().toISOString() };
+    const correct=questions.filter((q,i)=>answers[i]!=null&&isCorrect(q,answers[i])).length;const wrong=questions.filter((q,i)=>answers[i]!=null&&!isCorrect(q,answers[i])).map(key);writeList('cmaZoneMcqWrong',wrong);const result = { setup, total: questions.length, answered: Object.keys(answers).length, correct, wrong: questions.length-Object.keys(answers).filter(i=>isCorrect(questions[Number(i)],answers[i])).length, percentage: questions.length?Math.round(correct/questions.length*100):0, answers, reason, completedAt: new Date().toISOString() };
     sessionStorage.setItem('cmaZoneMcqResult', JSON.stringify(result));
     $('questionText').innerHTML = '<h3>Practice completed</h3><p>You answered ' + result.answered + ' of ' + result.total + ' questions.</p>';
     $('options').innerHTML = '';
     $('prevBtn').style.display = 'none';
     $('nextBtn').textContent = 'BACK TO MCQ PORTAL';
     $('nextBtn').onclick = () => location.replace('mcq.html');
-    $('runStatus').textContent = reason === 'time' ? 'Time is over. Your practice round has been submitted.' : 'Practice round submitted.';
+    $('runStatus').textContent = (reason === 'time' ? 'Time is over. ' : '') + 'Submitted · Correct: ' + result.correct + ' · Wrong/unanswered: ' + result.wrong + ' · Score: ' + result.percentage + '%.';
   };
 
   const resetQuestionTimer = () => {
