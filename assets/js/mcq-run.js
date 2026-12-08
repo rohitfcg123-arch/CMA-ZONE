@@ -126,5 +126,5 @@
   $('clearAnswer').onclick=()=>{delete answers[index];render()};
   $('prevBtn').onclick = () => { if (index > 0) { index--; render(); } };
   $('nextBtn').onclick = () => { if (index < questions.length-1) { index++; render(); } else finish('manual'); };
-  init();
+  Promise.resolve(store?.ready).then(init);
 })();
