@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.weight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -66,6 +67,8 @@ import com.example.data.local.StudentPreferencesStore
 import com.example.data.remote.CmaRepository
 import com.example.ui.components.CmaTopBar
 import com.example.ui.navigation.CmaRoute
+import com.example.ui.remote.RemoteUiSections
+import com.example.ui.remote.rememberRemoteUiConfig
 import com.example.ui.screens.AnswerKeysScreen
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.ExamAttemptSelectionScreen
@@ -160,6 +163,7 @@ fun AppContent() {
         }
 
         val context = LocalContext.current
+        val remoteUi = rememberRemoteUiConfig(context)
         val scope = rememberCoroutineScope()
         val credentialManager = remember(context) { CredentialManager.create(context) }
         val navController = rememberNavController()
@@ -193,35 +197,35 @@ fun AppContent() {
         val bottomTabs = remember {
             listOf(
                 StudentBottomTab(
-                    label = "Home",
+                    label = remoteUi.tabs["home"] ?: "Home",
                     selectedIcon = Icons.Filled.Home,
                     unselectedIcon = Icons.Outlined.Home,
                     route = CmaRoute.Home,
                     testTag = "nav_home"
                 ),
                 StudentBottomTab(
-                    label = "Practice",
+                    label = remoteUi.tabs["practice"] ?: "Practice",
                     selectedIcon = Icons.Filled.TrackChanges,
                     unselectedIcon = Icons.Outlined.TrackChanges,
                     route = CmaRoute.Practice,
                     testTag = "nav_practice"
                 ),
                 StudentBottomTab(
-                    label = "Study",
+                    label = remoteUi.tabs["study"] ?: "Study",
                     selectedIcon = Icons.AutoMirrored.Filled.MenuBook,
                     unselectedIcon = Icons.AutoMirrored.Outlined.MenuBook,
                     route = CmaRoute.Study,
                     testTag = "nav_study"
                 ),
                 StudentBottomTab(
-                    label = "Reports",
+                    label = remoteUi.tabs["reports"] ?: "Reports",
                     selectedIcon = Icons.Filled.BarChart,
                     unselectedIcon = Icons.Outlined.BarChart,
                     route = CmaRoute.Reports,
                     testTag = "nav_reports"
                 ),
                 StudentBottomTab(
-                    label = "More",
+                    label = remoteUi.tabs["more"] ?: "More",
                     selectedIcon = Icons.Filled.GridView,
                     unselectedIcon = Icons.Outlined.GridView,
                     route = CmaRoute.More,
@@ -240,13 +244,21 @@ fun AppContent() {
                 dest.hasRoute<CmaRoute.More>()
         } ?: true
 
-        val topBarSubtitle = when {
+        val defaultTopBarSubtitle = when {
             currentDestination?.hasRoute<CmaRoute.Practice>() == true -> "Practice Hub"
             currentDestination?.hasRoute<CmaRoute.Study>() == true -> "Study Material & Syllabus"
             currentDestination?.hasRoute<CmaRoute.Reports>() == true -> "Performance Reports"
             currentDestination?.hasRoute<CmaRoute.More>() == true -> "Student Profile & Tools"
             else -> "Learn • Practice • Evaluate • Improve"
         }
+        val remoteScreenKey = when {
+            currentDestination?.hasRoute<CmaRoute.Practice>() == true -> "practice"
+            currentDestination?.hasRoute<CmaRoute.Study>() == true -> "study"
+            currentDestination?.hasRoute<CmaRoute.Reports>() == true -> "reports"
+            currentDestination?.hasRoute<CmaRoute.More>() == true -> "more"
+            else -> "home"
+        }
+        val topBarSubtitle = remoteUi.subtitles[remoteScreenKey] ?: defaultTopBarSubtitle
 
         fun navigateTopLevel(route: CmaRoute) {
             navController.navigate(route) {
@@ -332,10 +344,13 @@ fun AppContent() {
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                NavHost(
-                    navController = navController,
-                    startDestination = CmaRoute.Home
-                ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    RemoteUiSections(screen = remoteScreenKey, config = remoteUi)
+                    NavHost(
+                        navController = navController,
+                        startDestination = CmaRoute.Home,
+                        modifier = Modifier.weight(1f)
+                    ) {
                     composable<CmaRoute.Home> {
                         HubScreen(
                             viewModel = viewModel,
@@ -579,6 +594,7 @@ fun AppContent() {
                             onBack = { navController.popBackStack() },
                             onOpenExamAttemptSelection = { navController.navigate(CmaRoute.ExamAttemptSelection) }
                         )
+                    }
                     }
                 }
             }
