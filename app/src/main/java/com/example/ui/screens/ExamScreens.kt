@@ -95,17 +95,19 @@ fun ExamSetupScreen(
     val verifiedSessions = remember(allQuestions, subject) {
         ChapterMaster.verifiedPyqSessions(allQuestions, subject)
     }
+    var sourceCategory by remember { mutableStateOf("PYQ") }
     var attempt by remember(subject, verifiedSessions) { mutableStateOf("suggested") }
     var durationMinutes by remember { mutableIntStateOf(195) }
     var notice by remember { mutableStateOf<String?>(null) }
 
-    val matchingQuestions = remember(allQuestions, subject, chapter, attempt, groupKey) {
+    val matchingQuestions = remember(allQuestions, subject, chapter, attempt, groupKey, sourceCategory) {
         allQuestions.filter { q ->
             q.subject == subject &&
                 q.groupName == ChapterMaster.masterNameForGroupKey(groupKey) &&
                 (chapter == "all" || q.chapter == chapter) &&
                 q.surfaces.contains("full-exam") &&
-                (attempt == "suggested" || q.attempt == attempt)
+                q.sourceCategory.equals(sourceCategory, ignoreCase = true) &&
+                (sourceCategory != "PYQ" || attempt == "suggested" || q.attempt == attempt)
         }
     }
     val matchingMcqCount = matchingQuestions.count { it.questionType == "mcq" }
@@ -165,10 +167,17 @@ fun ExamSetupScreen(
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 CmaDropdownField(
+                    label = "Paper Category",
+                    selectedValue = sourceCategory,
+                    options = listOf("PYQ" to "Previous Year Paper", "MTP" to "Mock Test Paper", "MODEL" to "Model Question Paper"),
+                    onSelected = { sourceCategory = it; attempt = "suggested" }
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                CmaDropdownField(
                     label = "Question Source / Attempt",
                     selectedValue = attempt,
-                    options = listOf("suggested" to "Without Attempt — Suggested by CMA Zone") +
-                        verifiedSessions.map { it to "$it (Verified)" },
+                    options = listOf("suggested" to if (sourceCategory == "PYQ") "All available PYQ attempts" else "All $sourceCategory questions") +
+                        if (sourceCategory == "PYQ") verifiedSessions.map { it to "$it (Verified)" } else emptyList(),
                     onSelected = { attempt = it }
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -238,7 +247,8 @@ fun ExamSetupScreen(
                                 chapter = chapter,
                                 attempt = attempt,
                                 durationMinutes = durationMinutes,
-                                mcqCount = 15
+                                mcqCount = 15,
+                                sourceCategory = sourceCategory
                             )
                         )
                         onStartExam()
