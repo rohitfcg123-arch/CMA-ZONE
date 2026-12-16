@@ -349,5 +349,20 @@ service cloud.firestore {
                        incoming().diff(existing()).affectedKeys().hasOnly(['questionNo', 'course', 'groupName', 'subject', 'chapter', 'source', 'attempt', 'marks', 'question', 'questionHtml', 'options', 'correctAnswer', 'explanation', 'modelAnswer', 'questionType', 'surfaces', 'status', 'updatedAt']);
       allow delete: if isAdmin() && isValidId(questionId);
     }
+    // Published remote presentation config. Students can read; only verified admins can publish.
+    match /appConfig/publicUi {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create, update: if isAdmin() &&
+        request.resource.data.keys().hasOnly(['schemaVersion', 'tabs', 'subtitles', 'sections', 'updatedAt']) &&
+        (!('schemaVersion' in request.resource.data) ||
+          (request.resource.data.schemaVersion is int && request.resource.data.schemaVersion == 1)) &&
+        (!('tabs' in request.resource.data) || request.resource.data.tabs is map) &&
+        (!('subtitles' in request.resource.data) || request.resource.data.subtitles is map) &&
+        (!('sections' in request.resource.data) || request.resource.data.sections is map) &&
+        (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
+      allow delete: if isAdmin();
+    }
+
   }
 }
