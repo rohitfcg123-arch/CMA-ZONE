@@ -6,6 +6,27 @@ plugins {
 }
 
 android {
+    // Use a persistent GitHub Actions signing key for debug APKs when configured.
+    // Local builds without these properties continue using Android's default debug key.
+    val stableStoreFile = providers.gradleProperty("CMA_KEYSTORE_PATH").orNull
+    val stableStorePassword = providers.gradleProperty("CMA_KEYSTORE_PASSWORD").orNull
+    val stableKeyAlias = providers.gradleProperty("CMA_KEY_ALIAS").orNull
+    val stableKeyPassword = providers.gradleProperty("CMA_KEY_PASSWORD").orNull
+    val hasStableSigning = listOf(
+        stableStoreFile, stableStorePassword, stableKeyAlias, stableKeyPassword
+    ).all { !it.isNullOrBlank() }
+
+    signingConfigs {
+        if (hasStableSigning) {
+            create("stableDebug") {
+                storeFile = file(stableStoreFile!!)
+                storePassword = stableStorePassword
+                keyAlias = stableKeyAlias
+                keyPassword = stableKeyPassword
+            }
+        }
+    }
+
     namespace = "com.example"
     compileSdk = 36
 
@@ -18,6 +39,11 @@ android {
     }
 
     buildTypes {
+        getByName("debug") {
+            if (hasStableSigning) {
+                signingConfig = signingConfigs.getByName("stableDebug")
+            }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
