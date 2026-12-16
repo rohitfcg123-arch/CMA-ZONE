@@ -38,10 +38,19 @@ jobs:
         run: |
           sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Verify Firebase configuration
+      - name: Configure Firebase
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          fi
           if [ ! -s app/google-services.json ]; then
-            echo "::error::Missing app/google-services.json. Add the Firebase Android configuration for package com.aistudio.cmazone.qmkxvp, then rerun this workflow."
+            echo "::error::Missing GOOGLE_SERVICES_JSON repository secret."
+            exit 1
+          fi
+          if ! grep -q '"package_name": "com.aistudio.cmazone.qmkxvp"' app/google-services.json; then
+            echo "::error::Firebase config does not contain package com.aistudio.cmazone.qmkxvp."
             exit 1
           fi
 
