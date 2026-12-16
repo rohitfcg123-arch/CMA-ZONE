@@ -58,8 +58,8 @@ object QuestionJsonValidator {
         val existingKeys = existingQuestions.mapNotNull { q ->
             val att = q.attempt.orEmpty().trim()
             val no = q.questionNo.trim()
-            if (att.isNotEmpty() && no.isNotEmpty() && q.subject.isNotBlank() && q.chapter.isNotBlank()) {
-                listOf(q.subject, ChapterMaster.normalizeChapterName(q.chapter), att, no)
+            if (no.isNotEmpty() && q.subject.isNotBlank() && q.chapter.isNotBlank()) {
+                listOf(q.course, q.groupName, q.subject, ChapterMaster.normalizeChapterName(q.chapter), q.sourceCategory, q.paperCode.orEmpty(), att, q.questionType, no)
                     .joinToString("|||") { it.trim().lowercase() }
             } else null
         }.toSet()
@@ -97,7 +97,11 @@ object QuestionJsonValidator {
                 }
             }
 
-            val attempt = optString(q, listOf("attempt", "paperAttempt", "attemptName")).ifEmpty { topAttempt }
+            val attempt = optString(q, listOf("attempt", "paperAttempt", "attemptName")).ifEmpty { topAttempt }.ifEmpty {
+                val session = optString(q, listOf("examSession", "session")).ifEmpty { topSession }
+                val year = optString(q, listOf("examYear", "year")).ifEmpty { topYear }
+                if (session.isNotBlank() && year.isNotBlank()) "$session $year" else ""
+            }
             val sourceCategory = optString(q, listOf("sourceCategory", "source", "category")).ifEmpty { topSourceCategory }
             val examSession = optString(q, listOf("examSession", "session")).ifEmpty { topSession }
             val examYear = optString(q, listOf("examYear", "year")).ifEmpty { topYear }
