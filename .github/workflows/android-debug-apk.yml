@@ -57,9 +57,28 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build debug APK
+      - name: Build debug APK with persistent signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+          : "${ANDROID_KEYSTORE_BASE64:?Missing ANDROID_KEYSTORE_BASE64 secret}"
+          : "${ANDROID_KEYSTORE_PASSWORD:?Missing ANDROID_KEYSTORE_PASSWORD secret}"
+          : "${ANDROID_KEY_ALIAS:?Missing ANDROID_KEY_ALIAS secret}"
+          : "${ANDROID_KEY_PASSWORD:?Missing ANDROID_KEY_PASSWORD secret}"
+
+          KEYSTORE_PATH="$RUNNER_TEMP/cma-zone-upload.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+
           chmod +x ./gradlew
+          export ORG_GRADLE_PROJECT_CMA_KEYSTORE_PATH="$KEYSTORE_PATH"
+          export ORG_GRADLE_PROJECT_CMA_KEYSTORE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+          export ORG_GRADLE_PROJECT_CMA_KEY_ALIAS="$ANDROID_KEY_ALIAS"
+          export ORG_GRADLE_PROJECT_CMA_KEY_PASSWORD="$ANDROID_KEY_PASSWORD"
           ./gradlew --no-daemon assembleDebug
 
       - name: Upload debug APK
