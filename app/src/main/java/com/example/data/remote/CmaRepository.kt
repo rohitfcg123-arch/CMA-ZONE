@@ -932,7 +932,15 @@ class CmaRepository(
             check(uid == userId) { "Signed-in user mismatch." }
             var saved = 0
             for (item in items) {
-                val docRef = db.collection("questions").document()
+                val identity = listOf(
+                    item.course, item.groupName, item.subject,
+                    ChapterMaster.normalizeChapterName(item.chapter),
+                    item.sourceCategory.uppercase(), item.paperCode.orEmpty(),
+                    item.attempt.orEmpty(), item.questionType,
+                    item.questionNo, item.question.trim().lowercase()
+                ).joinToString("|||") { it.trim().lowercase() }
+                val docId = safeDocId(identity)
+                val docRef = db.collection("questions").document(docId)
                 val payload = buildMap<String, Any> {
                     put("questionNo", item.questionNo.take(40))
                     put("course", item.course.take(60))
@@ -959,8 +967,12 @@ class CmaRepository(
                     put("createdAt", FieldValue.serverTimestamp())
                     put("updatedAt", FieldValue.serverTimestamp())
                 }
-                docRef.set(payload).await()
-                saved++
+                val created = db.runTransaction { transaction ->
+                    val existing = transaction.get(docRef)
+                    if (!existing.exists()) transaction.set(docRef, payload)
+                    !existing.exists()
+                }.await()
+                if (created) saved++
             }
             Result.success(saved)
         } catch (e: CancellationException) {
@@ -1042,7 +1054,13 @@ class CmaRepository(
         source = source,
         questionType = questionType,
         surfaces = surfaces,
-        sourceCategory = sourceCategory,
+        sourceCategory = when {
+            sourceCategory.equals("PYQ", ignoreCase = true) &&
+                (source.contains("mtp", ignoreCase = true) || source.contains("mock test", ignoreCase = true)) -> "MTP"
+            sourceCategory.equals("PYQ", ignoreCase = true) &&
+                source.contains("model", ignoreCase = true) -> "MODEL"
+            else -> sourceCategory
+        },
         examSession = examSession,
         examYear = examYear,
         paperCode = paperCode,
