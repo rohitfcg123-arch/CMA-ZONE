@@ -213,7 +213,7 @@ object ChapterMaster {
                 "Business Forecasting Models — Time Series and Regression Analysis",
                 "Introduction to Tools for Data Analytics"
             ),
-            "Direct Tax Laws and International Transaction Taxation" to listOf(
+            "Direct Tax Laws and International Taxation" to listOf(
                 "Assessment of Income and Computation of Tax Liability of Various Entities",
                 "Tax Management, Return and Assessment Procedure",
                 "Grievance Redressal",
