@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CMA Zone</string>
+    <string name="brand_tagline">Learn • Practice • Evaluate • Improve</string>
+    <string name="brand_subtitle">Learn • Practice • Evaluate • Improve</string>
+    <string name="sign_in_title">Welcome to CMA Zone</string>
+    <string name="sign_in_subtitle">Sign in with Google to access your CMA study hub, bookmarks, wrong-question review, and synced exam records.</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_practice">Practice</string>
+    <string name="nav_study">Study</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_more">More</string>
+</resources>

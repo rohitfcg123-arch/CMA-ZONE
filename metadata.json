@@ -1,0 +1,8 @@
+{
+  "name": "CMA Zone",
+  "description": "CMA Hub for MCQ practice, subjective PYQ/MTP papers, full-length exam engine, suggested answer keys, and question administration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

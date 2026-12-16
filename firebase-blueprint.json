@@ -1,0 +1,212 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated CMA Zone student or administrator profile with selected exam attempt and notification preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "email": { "type": "string", "description": "Google account email address." },
+        "displayName": { "type": "string", "description": "Display name." },
+        "photoUrl": { "type": "string", "description": "Optional profile photo URL." },
+        "examLevel": { "type": "string", "enum": ["CMA Foundation", "CMA Intermediate", "CMA Final"] },
+        "examSession": { "type": "string", "enum": ["June", "December"] },
+        "examYear": { "type": "integer" },
+        "selectedGroup": { "type": "string" },
+        "selectedGroupKey": { "type": "string" },
+        "selectedGroupKeys": { "type": "array" },
+        "selectedExamTitle": { "type": "string" },
+        "selectedExamDateIso": { "type": "string" },
+        "onboardingCompleted": { "type": "boolean" },
+        "notificationPrefs": {
+          "type": "object",
+          "properties": {
+            "examCountdownReminders": { "type": "boolean" },
+            "bookmarkedQuestionRevision": { "type": "boolean" },
+            "wrongAnswerRevision": { "type": "boolean" },
+            "weakSubjectChapterAlerts": { "type": "boolean" },
+            "dailyStudyReminders": { "type": "boolean" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "QuestionBookmark": {
+      "title": "QuestionBookmark",
+      "description": "Student bookmarked question reference.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "questionKey": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "questionNo": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "questionKey", "subject", "chapter", "questionNo", "createdAt"]
+    },
+    "WrongQuestionRecord": {
+      "title": "WrongQuestionRecord",
+      "description": "Question answered incorrectly during MCQ practice for reattempt tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "questionKey": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "questionNo": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "questionKey", "subject", "chapter", "questionNo", "createdAt", "updatedAt"]
+    },
+    "PracticeAttempt": {
+      "title": "PracticeAttempt",
+      "description": "Immutable completed MCQ, Mock, MTP, PYQ, or Subjective practice session with marks, duration, and answer review snapshot.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mode": { "type": "string", "enum": ["mcq", "subjective", "full_exam"] },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "source": { "type": "string" },
+        "attemptName": { "type": "string" },
+        "totalQuestions": { "type": "integer" },
+        "answeredCount": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "percentage": { "type": "integer" },
+        "reason": { "type": "string" },
+        "examDateIso": { "type": "string" },
+        "examSession": { "type": "string" },
+        "paperCode": { "type": "string" },
+        "testType": { "type": "string", "enum": ["MCQ", "Mock", "MTP", "PYQ", "Subjective"] },
+        "marksObtained": { "type": "integer" },
+        "maxMarks": { "type": "integer" },
+        "timeTakenSeconds": { "type": "integer" },
+        "resultStatus": { "type": "string" },
+        "reviewItems": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mode", "subject", "chapter", "source", "totalQuestions", "answeredCount", "correctCount", "percentage", "reason", "createdAt"]
+    },
+    "IcmaiExamRecord": {
+      "title": "IcmaiExamRecord",
+      "description": "Manually logged official ICMAI examination attempt and marks kept strictly separate from CMA Zone practice tests.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "examLevel": { "type": "string", "enum": ["CMA Foundation", "CMA Intermediate", "CMA Final"] },
+        "examSession": { "type": "string", "enum": ["June", "December"] },
+        "examYear": { "type": "integer" },
+        "groupName": { "type": "string" },
+        "paperCode": { "type": "string" },
+        "subject": { "type": "string" },
+        "marksObtained": { "type": "integer" },
+        "maxMarks": { "type": "integer" },
+        "resultStatus": { "type": "string", "enum": ["Passed", "Exemption", "Appeared", "Failed"] },
+        "examDateIso": { "type": "string" },
+        "remarks": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "examLevel", "examSession", "examYear", "groupName", "paperCode", "subject", "marksObtained", "maxMarks", "resultStatus", "examDateIso", "remarks", "createdAt", "updatedAt"]
+    },
+    "ExamTargetRecord": {
+      "title": "ExamTargetRecord",
+      "description": "Private student exam attempt target, marks goals, focus areas, and daily study target hours.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "examTitle": { "type": "string" },
+        "examDateIso": { "type": "string" },
+        "targetAttempt": { "type": "string" },
+        "targetTotalMarks": { "type": "integer" },
+        "group3TargetMarks": { "type": "integer" },
+        "group4TargetMarks": { "type": "integer" },
+        "focusAreas": { "type": "string" },
+        "dailyStudyHours": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "examTitle", "examDateIso", "targetAttempt", "targetTotalMarks", "group3TargetMarks", "group4TargetMarks", "focusAreas", "dailyStudyHours", "createdAt", "updatedAt"]
+    },
+    "RevisionTaskRecord": {
+      "title": "RevisionTaskRecord",
+      "description": "Private student daily revision checklist task with completion status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "subject", "completed", "createdAt", "updatedAt"]
+    },
+    "QuestionRecord": {
+      "title": "QuestionRecord",
+      "description": "Central MCQ or Subjective question published or drafted via CMA Zone Admin Portal.",
+      "type": "object",
+      "properties": {
+        "questionNo": { "type": "string" },
+        "course": { "type": "string" },
+        "groupName": { "type": "string" },
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "source": { "type": "string" },
+        "attempt": { "type": "string" },
+        "marks": { "type": "integer" },
+        "question": { "type": "string" },
+        "questionHtml": { "type": "string" },
+        "options": { "type": "array" },
+        "correctAnswer": { "type": "integer" },
+        "explanation": { "type": "string" },
+        "modelAnswer": { "type": "string" },
+        "questionType": { "type": "string", "enum": ["mcq", "subjective"] },
+        "surfaces": { "type": "array" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["questionNo", "course", "groupName", "subject", "chapter", "source", "marks", "question", "options", "correctAnswer", "questionType", "surfaces", "status", "createdBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user profile document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/QuestionBookmark" },
+      "description": "Per-user bookmarked questions."
+    },
+    "/users/{userId}/wrongQuestions/{wrongId}": {
+      "schema": { "$ref": "#/entities/WrongQuestionRecord" },
+      "description": "Per-user wrong-question tracking for reattempt rounds."
+    },
+    "/users/{userId}/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/PracticeAttempt" },
+      "description": "Per-user permanent practice and mock exam history."
+    },
+    "/users/{userId}/icmaiExamRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/IcmaiExamRecord" },
+      "description": "Per-user official ICMAI examination records and marks."
+    },
+    "/users/{userId}/examTargets/{targetId}": {
+      "schema": { "$ref": "#/entities/ExamTargetRecord" },
+      "description": "Per-user exam attempt target, marks goals, focus areas, and daily study target."
+    },
+    "/users/{userId}/revisionTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/RevisionTaskRecord" },
+      "description": "Per-user daily revision checklist items."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/QuestionRecord" },
+      "description": "Central question bank managed by authorized admins and read by students when published."
+    }
+  }
+}
