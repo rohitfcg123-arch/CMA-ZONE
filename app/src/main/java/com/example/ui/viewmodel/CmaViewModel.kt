@@ -1067,7 +1067,7 @@ class CmaViewModel(
         return allQuestions.filter { q ->
             q.questionType != "mcq" &&
                 q.subject == setup.subject &&
-                (q.surfaces.contains(targetSurface) || q.surfaces.contains("subjective-pyq")) &&
+                q.surfaces.contains(targetSurface) &&
                 (setup.chapter == "all" || q.chapter == setup.chapter) &&
                 (setup.mode != "pyq" || setup.attempt.isNullOrBlank() || setup.attempt == "all" || q.attempt == setup.attempt)
         }
@@ -1079,9 +1079,10 @@ class CmaViewModel(
     ): Pair<List<PracticeQuestion>, List<PracticeQuestion>> {
         val rows = allQuestions.filter { q ->
             q.subject == setup.subject &&
+                q.groupName == setup.masterGroup &&
                 (setup.chapter == "all" || q.chapter == setup.chapter) &&
                 q.surfaces.contains("full-exam") &&
-                (setup.attempt == "suggested" || q.attempt.isNullOrBlank() || q.attempt == setup.attempt)
+                (setup.attempt == "suggested" || q.attempt == setup.attempt)
         }
         val mcqs = rows.filter { it.questionType == "mcq" }.take(setup.mcqCount)
         val subs = rows.filter { it.questionType != "mcq" }
