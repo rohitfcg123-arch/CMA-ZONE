@@ -109,22 +109,7 @@ object QuestionJsonValidator {
             val questionNo = optString(q, listOf("questionNo", "questionNumber", "number", "no"))
                 .ifEmpty { "Q$rowNo" }
 
-            if (attempt.isNotEmpty() && subject.isNotEmpty() && canonicalChapter.isNotEmpty() && questionNo.isNotEmpty()) {
-                val dupKey = listOf(subject, ChapterMaster.normalizeChapterName(canonicalChapter), attempt, questionNo)
-                    .joinToString("|||") { it.trim().lowercase() }
-                val prev = seenInBatch[dupKey]
-                if (prev != null) {
-                    errors += "Question $rowNo: DUPLICATE — $subject / $canonicalChapter / $attempt / $questionNo already exists in question $prev."
-                } else {
-                    seenInBatch[dupKey] = rowNo
-                    if (dupKey in existingKeys) {
-                        errors += "Question $rowNo: DUPLICATE IN LIBRARY — $subject / $canonicalChapter / $attempt / $questionNo is already published."
-                    }
-                }
-            }
-
             val options = extractOptions(q)
-            val isMcq = options.isNotEmpty()
             val rawSource = sourceCategory.lowercase()
             val isMtp = rawSource.contains("mtp") || rawSource.contains("mock test")
             val isModel = rawSource.contains("model")
@@ -153,6 +138,23 @@ object QuestionJsonValidator {
                 isPyq -> "PYQ"
                 else -> "MODEL"
             }
+            val (course, groupName) = ChapterMaster.groupAndCourseForSubject(subject)
+            if (attempt.isNotEmpty() && subject.isNotEmpty() && canonicalChapter.isNotEmpty() && questionNo.isNotEmpty()) {
+                val dupKey = listOf(
+                    course, groupName, subject,
+                    ChapterMaster.normalizeChapterName(canonicalChapter),
+                    normalizedCategory, paperCode, attempt, questionType, questionNo
+                ).joinToString("|||") { it.trim().lowercase() }
+                val prev = seenInBatch[dupKey]
+                if (prev != null) {
+                    errors += "Question $rowNo: DUPLICATE — $subject / $canonicalChapter / $attempt / $questionNo already exists in question $prev."
+                } else {
+                    seenInBatch[dupKey] = rowNo
+                    if (dupKey in existingKeys) {
+                        errors += "Question $rowNo: DUPLICATE IN LIBRARY — $subject / $canonicalChapter / $attempt / $questionNo is already published."
+                    }
+                }
+            }
             val sourceLabel = when {
                 isMtp -> "MTP"
                 isModel -> "MODEL"
@@ -167,9 +169,8 @@ object QuestionJsonValidator {
                 errors += "Question $rowNo: question text is missing."
             }
 
-            val marks = q.optInt("marks", if (isMcq) 2 else 8).coerceIn(0, 100)
+            val marks = q.optInt("marks", if (questionType == "mcq") 2 else 8).coerceIn(0, 100)
             val correctIdx = parseCorrectIndex(q, options)
-            val (course, groupName) = ChapterMaster.groupAndCourseForSubject(subject)
 
             items += QuestionDraftItem(
                 tempId = "DRAFT-${System.currentTimeMillis()}-$i",
