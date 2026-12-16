@@ -99,14 +99,18 @@ fun ExamSetupScreen(
     var durationMinutes by remember { mutableIntStateOf(195) }
     var notice by remember { mutableStateOf<String?>(null) }
 
-    val matchingCount = remember(allQuestions, subject, chapter, attempt) {
-        allQuestions.count { q ->
+    val matchingQuestions = remember(allQuestions, subject, chapter, attempt, groupKey) {
+        allQuestions.filter { q ->
             q.subject == subject &&
+                q.groupName == ChapterMaster.masterNameForGroupKey(groupKey) &&
                 (chapter == "all" || q.chapter == chapter) &&
                 q.surfaces.contains("full-exam") &&
-                (attempt == "suggested" || q.attempt.isNullOrBlank() || q.attempt == attempt)
+                (attempt == "suggested" || q.attempt == attempt)
         }
     }
+    val matchingMcqCount = matchingQuestions.count { it.questionType == "mcq" }
+    val matchingSubjectiveCount = matchingQuestions.count { it.questionType == "subjective" }
+    val matchingCount = matchingMcqCount + matchingSubjectiveCount
 
     Box(
         modifier = modifier
@@ -197,7 +201,7 @@ fun ExamSetupScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "$matchingCount matching question(s) available.",
+                            text = "$matchingMcqCount MCQ + $matchingSubjectiveCount Subjective = $matchingCount matching question(s) available.",
                             style = MaterialTheme.typography.bodySmall,
                             color = BrandWarmOffWhite
                         )
@@ -221,8 +225,8 @@ fun ExamSetupScreen(
                             notice = "Please select CMA Group and Subject first."
                             return@CmaGoldButton
                         }
-                        if (matchingCount == 0) {
-                            notice = "No matching questions are available for this selection yet."
+                        if (matchingCount == 0 || matchingMcqCount == 0 || matchingSubjectiveCount == 0) {
+                            notice = "This paper is incomplete. Available: $matchingMcqCount MCQ and $matchingSubjectiveCount Subjective. Upload both sections for the same attempt before starting a full exam."
                             return@CmaGoldButton
                         }
                         notice = null
