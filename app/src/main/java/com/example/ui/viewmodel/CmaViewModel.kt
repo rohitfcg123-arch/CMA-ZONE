@@ -1082,7 +1082,8 @@ class CmaViewModel(
                 q.groupName == setup.masterGroup &&
                 (setup.chapter == "all" || q.chapter == setup.chapter) &&
                 q.surfaces.contains("full-exam") &&
-                (setup.attempt == "suggested" || q.attempt == setup.attempt)
+                q.sourceCategory.equals(setup.sourceCategory, ignoreCase = true) &&
+                (setup.sourceCategory != "PYQ" || setup.attempt == "suggested" || q.attempt == setup.attempt)
         }
         val mcqs = rows.filter { it.questionType == "mcq" }.take(setup.mcqCount)
         val subs = rows.filter { it.questionType != "mcq" }
