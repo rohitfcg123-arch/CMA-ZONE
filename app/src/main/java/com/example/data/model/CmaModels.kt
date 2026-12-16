@@ -174,6 +174,10 @@ data class FirestoreQuestionRecord(
     val modelAnswer: String? = null,
     val questionType: String = "mcq",
     val surfaces: List<String> = listOf("mcq-bank", "full-exam"),
+    val sourceCategory: String = "PYQ",
+    val examSession: String? = null,
+    val examYear: Long? = null,
+    val paperCode: String? = null,
     val status: String = "published",
     val createdBy: String = "",
     @ServerTimestamp val createdAt: Timestamp? = null,
@@ -211,6 +215,10 @@ data class PracticeQuestion(
     val source: String = "PYQ",
     val questionType: String = "mcq",
     val surfaces: List<String> = emptyList(),
+    val sourceCategory: String = "PYQ",
+    val examSession: String? = null,
+    val examYear: Long? = null,
+    val paperCode: String? = null,
     val status: String = "published",
     val suggestedAnswerSource: String? = null,
     val isBundled: Boolean = false
@@ -329,7 +337,11 @@ data class QuestionDraftItem(
     val explanation: String?,
     val modelAnswer: String?,
     val questionType: String,
-    val surfaces: List<String>
+    val surfaces: List<String>,
+    val sourceCategory: String = "PYQ",
+    val examSession: String? = null,
+    val examYear: Int? = null,
+    val paperCode: String? = null
 )
 
 data class JsonValidationReport(
