@@ -143,12 +143,18 @@ object QuestionJsonValidator {
                 questionType == "mcq" -> listOf("mcq-bank", "full-exam")
                 else -> listOf("subjective-model", "full-exam")
             }
+            val normalizedCategory = when {
+                isMtp -> "MTP"
+                isModel -> "MODEL"
+                isPyq -> "PYQ"
+                else -> "MODEL"
+            }
             val sourceLabel = when {
                 isMtp -> "MTP"
                 isModel -> "MODEL"
                 isPyq -> "PYQ"
                 questionType == "mcq" -> "MCQ Bank"
-                else -> "MODEL"
+                else -> "Subjective Model"
             }
 
             val questionText = optString(q, listOf("question", "text", "questionText"))
@@ -179,7 +185,7 @@ object QuestionJsonValidator {
                 modelAnswer = optString(q, listOf("modelAnswer")).takeIf { it.isNotEmpty() }?.take(20000),
                 questionType = questionType,
                 surfaces = surfaces,
-                sourceCategory = sourceLabel,
+                sourceCategory = normalizedCategory,
                 examSession = examSession.takeIf { it.isNotBlank() },
                 examYear = examYear.toIntOrNull(),
                 paperCode = paperCode.takeIf { it.isNotBlank() }
