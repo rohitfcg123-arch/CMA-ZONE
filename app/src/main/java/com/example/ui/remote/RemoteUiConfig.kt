@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -88,7 +87,11 @@ class RemoteUiConfigRepository(context: Context) {
     fun listen(onChange: (RemoteUiConfig) -> Unit): ListenerRegistration =
         firestore.collection("appConfig").document("publicUi")
             .addSnapshotListener { snapshot, error ->
-                if (error != null || snapshot == null || !snapshot.exists()) return@addSnapshotListener
+                if (error != null || snapshot == null) return@addSnapshotListener
+                if (!snapshot.exists()) {
+                    onChange(RemoteUiConfig())
+                    return@addSnapshotListener
+                }
                 onChange(RemoteUiConfig.from(snapshot.data))
             }
 }
