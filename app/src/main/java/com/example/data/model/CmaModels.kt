@@ -317,7 +317,8 @@ data class FullExamSetupConfig(
     val chapter: String,
     val attempt: String, // "suggested" or attempt name
     val durationMinutes: Int,
-    val mcqCount: Int = 15
+    val mcqCount: Int = 15,
+    val sourceCategory: String = "PYQ"
 )
 
 data class QuestionDraftItem(
