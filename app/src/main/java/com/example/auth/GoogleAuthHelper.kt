@@ -123,8 +123,12 @@ fun onGoogleSignInClicked(
                 onAuthError("Unexpected credential type returned.")
             }
         } catch (e: GetCredentialCancellationException) {
-            Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
-            onAuthCancelled()
+            Log.e("Auth", "Google credential provider cancelled the sign-in flow: ${e.message}", e)
+            // Expose the provider reason instead of masking it as a user cancellation.
+            onAuthError(
+                "Google sign-in did not return a credential. " +
+                    (e.message ?: e.javaClass.simpleName)
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
