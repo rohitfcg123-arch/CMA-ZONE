@@ -949,7 +949,11 @@ class CmaRepository(
                     if (!item.explanation.isNullOrBlank()) put("explanation", item.explanation.take(10000))
                     if (!item.modelAnswer.isNullOrBlank()) put("modelAnswer", item.modelAnswer.take(20000))
                     put("questionType", item.questionType)
-                    put("surfaces", item.surfaces.ifEmpty { listOf("mcq-bank", "full-exam") }.take(5))
+                    put("sourceCategory", item.sourceCategory)
+                    if (!item.examSession.isNullOrBlank()) put("examSession", item.examSession)
+                    if (item.examYear != null) put("examYear", item.examYear)
+                    if (!item.paperCode.isNullOrBlank()) put("paperCode", item.paperCode)
+                    put("surfaces", item.surfaces.ifEmpty { listOf(if (item.questionType == "mcq") "mcq-bank" else "subjective-model", "full-exam") }.take(8))
                     put("status", status)
                     put("createdBy", uid)
                     put("createdAt", FieldValue.serverTimestamp())
@@ -1038,6 +1042,10 @@ class CmaRepository(
         source = source,
         questionType = questionType,
         surfaces = surfaces,
+        sourceCategory = sourceCategory,
+        examSession = examSession,
+        examYear = examYear,
+        paperCode = paperCode,
         status = status,
         isBundled = false
     )
