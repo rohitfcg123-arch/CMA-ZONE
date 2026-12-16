@@ -45,7 +45,11 @@ object QuestionJsonValidator {
         }
 
         val topSubject = rootObj?.let { optString(it, listOf("subject", "subjectName")) }.orEmpty()
-        val topAttempt = rootObj?.let { optString(it, listOf("attempt", "paperAttempt")) }.orEmpty()
+        val topAttempt = rootObj?.let { optString(it, listOf("attempt", "paperAttempt", "attemptName")) }.orEmpty()
+        val topSourceCategory = rootObj?.let { optString(it, listOf("sourceCategory", "source", "category")) }.orEmpty()
+        val topSession = rootObj?.let { optString(it, listOf("examSession", "session")) }.orEmpty()
+        val topYear = rootObj?.let { optString(it, listOf("examYear", "year")) }.orEmpty()
+        val topPaperCode = rootObj?.let { optString(it, listOf("paperCode", "paper")) }.orEmpty()
 
         val errors = mutableListOf<String>()
         val items = mutableListOf<QuestionDraftItem>()
@@ -93,7 +97,11 @@ object QuestionJsonValidator {
                 }
             }
 
-            val attempt = optString(q, listOf("attempt", "paperAttempt")).ifEmpty { topAttempt }
+            val attempt = optString(q, listOf("attempt", "paperAttempt", "attemptName")).ifEmpty { topAttempt }
+            val sourceCategory = optString(q, listOf("sourceCategory", "source", "category")).ifEmpty { topSourceCategory }
+            val examSession = optString(q, listOf("examSession", "session")).ifEmpty { topSession }
+            val examYear = optString(q, listOf("examYear", "year")).ifEmpty { topYear }
+            val paperCode = optString(q, listOf("paperCode", "paper")).ifEmpty { topPaperCode }
             val questionNo = optString(q, listOf("questionNo", "questionNumber", "number", "no"))
                 .ifEmpty { "Q$rowNo" }
 
@@ -113,21 +121,34 @@ object QuestionJsonValidator {
 
             val options = extractOptions(q)
             val isMcq = options.isNotEmpty()
-            val rawSource = optString(q, listOf("source", "questionType", "type")).lowercase()
-            val isPyq = attempt.isNotEmpty() || rawSource.contains("pyq")
-            val isMtp = rawSource.contains("mtp") || rawSource.contains("mock")
-            val questionType = if (isMcq) "mcq" else "subjective"
+            val rawSource = sourceCategory.lowercase()
+            val isMtp = rawSource.contains("mtp") || rawSource.contains("mock test")
+            val isModel = rawSource.contains("model")
+            val isPyq = rawSource.contains("pyq") || (!isMtp && !isModel && attempt.isNotEmpty())
+            val explicitType = optString(q, listOf("questionType", "type")).lowercase()
+            val questionType = when (explicitType) {
+                "mcq", "objective" -> "mcq"
+                "subjective", "descriptive" -> "subjective"
+                else -> if (options.size >= 2) "mcq" else "subjective"
+            }
+            if (questionType == "mcq" && options.size < 2) errors += "Question $rowNo: MCQ must contain at least two valid options."
+            if (questionType == "mcq" && correctIdxInvalid(q, options)) errors += "Question $rowNo: MCQ correctAnswer is missing or invalid."
             val surfaces = when {
-                isMcq && isPyq -> listOf("mcq-pyq", "full-exam")
-                isMcq -> listOf("mcq-bank", "full-exam")
-                isMtp -> listOf("subjective-mtp", "subjective-pyq", "full-exam")
-                else -> listOf("subjective-pyq", "full-exam")
+                isMtp && questionType == "mcq" -> listOf("mcq-mtp", "full-exam")
+                isMtp -> listOf("subjective-mtp", "full-exam")
+                isModel && questionType == "mcq" -> listOf("mcq-model", "mcq-bank", "full-exam")
+                isModel -> listOf("subjective-model", "full-exam")
+                isPyq && questionType == "mcq" -> listOf("mcq-pyq", "full-exam")
+                isPyq -> listOf("subjective-pyq", "full-exam")
+                questionType == "mcq" -> listOf("mcq-bank", "full-exam")
+                else -> listOf("subjective-model", "full-exam")
             }
             val sourceLabel = when {
-                isPyq -> "PYQ"
                 isMtp -> "MTP"
+                isModel -> "MODEL"
+                isPyq -> "PYQ"
                 questionType == "mcq" -> "MCQ Bank"
-                else -> "Subjective PYQ"
+                else -> "MODEL"
             }
 
             val questionText = optString(q, listOf("question", "text", "questionText"))
@@ -157,12 +178,18 @@ object QuestionJsonValidator {
                 explanation = optString(q, listOf("explanation")).takeIf { it.isNotEmpty() }?.take(10000),
                 modelAnswer = optString(q, listOf("modelAnswer")).takeIf { it.isNotEmpty() }?.take(20000),
                 questionType = questionType,
-                surfaces = surfaces
+                surfaces = surfaces,
+                sourceCategory = sourceLabel,
+                examSession = examSession.takeIf { it.isNotBlank() },
+                examYear = examYear.toIntOrNull(),
+                paperCode = paperCode.takeIf { it.isNotBlank() }
             )
         }
 
         return JsonValidationReport(fileName, errors, items)
     }
+
+    private fun correctIdxInvalid(q: JSONObject, options: List<String>): Boolean = parseCorrectIndex(q, options) !in options.indices
 
     private fun optString(obj: JSONObject, keys: List<String>): String {
         for (k in keys) {
