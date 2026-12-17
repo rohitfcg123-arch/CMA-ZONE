@@ -49,6 +49,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
@@ -224,6 +225,7 @@ fun AuthScreen(
                             onValueChange = { password = it; errorMessage = null },
                             modifier = Modifier.fillMaxWidth().testTag("auth_password_field"),
                             label = { Text("Password") },
+                            visualTransformation = PasswordVisualTransformation(),
                             singleLine = true,
                             enabled = !isSigningIn && !isCheckingAuto,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
