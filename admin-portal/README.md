@@ -58,3 +58,19 @@ A separate answer file accepts `questionId` plus `answerText` (preferred). Fallb
 - Bulk answer import handles text answers. PDF/image attachments are uploaded one at a time by exact question document ID.
 - The portal does not run Gemini formatting or AI grading.
 - Test with a non-production admin account and a small batch first. Verify the resulting records in Firestore and in the Android app before importing a large question bank.
+
+
+## GitHub Actions deployment
+
+A manual GitHub Actions workflow is available at `.github/workflows/deploy-question-uploader.yml`. It deploys Hosting, the configured named Firestore rules, and Storage rules to Firebase project `cma-zone`.
+
+Before running it:
+
+1. Create or select a Google Cloud service account in project `cma-zone`.
+2. Grant only the permissions needed to deploy Firebase Hosting, Firestore security rules, and Cloud Storage security rules. A project-level Firebase Admin role plus the required Storage permissions may be used if narrower roles are not sufficient in your project.
+3. Create a JSON key for that service account.
+4. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**.
+5. Set the secret name to `FIREBASE_SERVICE_ACCOUNT_CMA_ZONE` and paste the complete service-account JSON as its value. Never commit this JSON into the repository or share it in chat.
+6. Open **Actions → Deploy CMA Zone Question Uploader → Run workflow** and run it from the `feature/question-uploader-admin` branch.
+
+The workflow is intentionally manual and will not deploy until the secret exists. Review the Firebase project, database ID, and security rules before running it. A successful workflow run publishes the site and prints the Hosting URL in the deployment logs.
