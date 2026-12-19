@@ -172,6 +172,10 @@ data class FirestoreQuestionRecord(
     val correctAnswer: Long = -1L,
     val explanation: String? = null,
     val modelAnswer: String? = null,
+    val answerFileUrl: String? = null,
+    val answerFilePath: String? = null,
+    val answerFileName: String? = null,
+    val answerFileType: String? = null,
     val questionType: String = "mcq",
     val surfaces: List<String> = listOf("mcq-bank", "full-exam"),
     val sourceCategory: String = "PYQ",
@@ -221,6 +225,9 @@ data class PracticeQuestion(
     val paperCode: String? = null,
     val status: String = "published",
     val suggestedAnswerSource: String? = null,
+    val answerFileUrl: String? = null,
+    val answerFileName: String? = null,
+    val answerFileType: String? = null,
     val isBundled: Boolean = false
 ) {
     fun uniqueKey(): String = id.ifBlank {

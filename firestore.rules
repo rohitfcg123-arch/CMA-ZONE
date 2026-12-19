@@ -155,6 +155,14 @@ service cloud.firestore {
              data.correctAnswer is int && data.correctAnswer >= -1 && data.correctAnswer <= 5 &&
              (!('explanation' in data) || (data.explanation is string && data.explanation.size() <= 10000)) &&
              (!('modelAnswer' in data) || (data.modelAnswer is string && data.modelAnswer.size() <= 20000)) &&
+             (!('sourceCategory' in data) || (data.sourceCategory is string && data.sourceCategory.size() <= 40)) &&
+             (!('examSession' in data) || (data.examSession is string && data.examSession.size() <= 20)) &&
+             (!('examYear' in data) || (data.examYear is int && data.examYear >= 2015 && data.examYear <= 2035)) &&
+             (!('paperCode' in data) || (data.paperCode is string && data.paperCode.size() <= 30)) &&
+             (!('answerFileUrl' in data) || (data.answerFileUrl is string && data.answerFileUrl.size() <= 2000)) &&
+             (!('answerFilePath' in data) || (data.answerFilePath is string && data.answerFilePath.size() <= 500)) &&
+             (!('answerFileName' in data) || (data.answerFileName is string && data.answerFileName.size() <= 200)) &&
+             (!('answerFileType' in data) || (data.answerFileType is string && data.answerFileType.size() <= 100)) &&
              data.questionType in ['mcq', 'subjective'] &&
              data.surfaces is list && data.surfaces.size() >= 1 && data.surfaces.size() <= 5 && data.surfaces[0] is string &&
              data.status in ['draft', 'published'] &&
@@ -336,7 +344,7 @@ service cloud.firestore {
                        isValidId(questionId) &&
                        incoming().createdBy == request.auth.uid &&
                        incoming().keys().hasAll(['questionNo', 'course', 'groupName', 'subject', 'chapter', 'source', 'marks', 'question', 'options', 'correctAnswer', 'questionType', 'surfaces', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['questionNo', 'course', 'groupName', 'subject', 'chapter', 'source', 'attempt', 'marks', 'question', 'questionHtml', 'options', 'correctAnswer', 'explanation', 'modelAnswer', 'questionType', 'surfaces', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['questionNo', 'course', 'groupName', 'subject', 'chapter', 'source', 'attempt', 'marks', 'question', 'questionHtml', 'options', 'correctAnswer', 'explanation', 'modelAnswer', 'sourceCategory', 'examSession', 'examYear', 'paperCode', 'answerFileUrl', 'answerFilePath', 'answerFileName', 'answerFileType', 'questionType', 'surfaces', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
                        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
                        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
                        isValidQuestion(incoming());
@@ -346,7 +354,7 @@ service cloud.firestore {
                        incoming().createdBy == existing().createdBy &&
                        incoming().createdAt == existing().createdAt &&
                        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['questionNo', 'course', 'groupName', 'subject', 'chapter', 'source', 'attempt', 'marks', 'question', 'questionHtml', 'options', 'correctAnswer', 'explanation', 'modelAnswer', 'questionType', 'surfaces', 'status', 'updatedAt']);
+                       incoming().diff(existing()).affectedKeys().hasOnly(['questionNo', 'course', 'groupName', 'subject', 'chapter', 'source', 'attempt', 'marks', 'question', 'questionHtml', 'options', 'correctAnswer', 'explanation', 'modelAnswer', 'sourceCategory', 'examSession', 'examYear', 'paperCode', 'answerFileUrl', 'answerFilePath', 'answerFileName', 'answerFileType', 'questionType', 'surfaces', 'status', 'updatedAt']);
       allow delete: if isAdmin() && isValidId(questionId);
     }
     // Published remote presentation config. Students can read; only verified admins can publish.
