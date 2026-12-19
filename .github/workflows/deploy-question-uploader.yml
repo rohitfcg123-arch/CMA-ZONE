@@ -1,0 +1,56 @@
+name: Deploy CMA Zone Question Uploader
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/question-uploader-admin
+    paths:
+      - "admin-portal/**"
+      - "firebase.json"
+      - "firestore.rules"
+      - "storage.rules"
+      - ".github/workflows/deploy-question-uploader.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cma-zone-firebase-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate deployment configuration
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('firebase.json', 'utf8')); console.log('firebase.json is valid JSON')"
+          test -f admin-portal/index.html
+          test -f firestore.rules
+          test -f storage.rules
+
+      - name: Authenticate to Firebase
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CMA_ZONE }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::Missing GitHub Actions secret FIREBASE_SERVICE_ACCOUNT_CMA_ZONE"
+            exit 1
+          fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
+
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+
+      - name: Deploy Hosting and security rules
+        run: firebase deploy --project cma-zone --only hosting,firestore:rules,storage --non-interactive
