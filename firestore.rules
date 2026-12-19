@@ -163,6 +163,7 @@ service cloud.firestore {
              (!('answerFilePath' in data) || (data.answerFilePath is string && data.answerFilePath.size() <= 500)) &&
              (!('answerFileName' in data) || (data.answerFileName is string && data.answerFileName.size() <= 200)) &&
              (!('answerFileType' in data) || (data.answerFileType is string && data.answerFileType.size() <= 100)) &&
+             (!('questionCategory' in data) || data.questionCategory in ['theory', 'practical']) &&
              data.questionType in ['mcq', 'subjective'] &&
              data.surfaces is list && data.surfaces.size() >= 1 && data.surfaces.size() <= 5 && data.surfaces[0] is string &&
              data.status in ['draft', 'published'] &&
