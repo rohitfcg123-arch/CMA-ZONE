@@ -3,7 +3,7 @@ service firebase.storage {
   match /b/{bucket}/o {
     function isAdmin() {
       return request.auth != null && (
-        firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) ||
+        firestore.exists(/databases/ai-studio-android-cmazone-7d47290a-133e-4af6-b43e-1e6c9e205c45/documents/admins/$(request.auth.uid)) ||
         (request.auth.token.email_verified == true &&
           request.auth.token.email in ['rohit.fcg123@gmail.com', 'rohvex1@gmail.com'])
       );
