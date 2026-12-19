@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <resources>
-    <string name="firestore_database_id" translatable="false">ai-studio-android-cmazone-7d47290a-133e-4af6-b43e-1e6c9e205c45</string>
+    <string name="firestore_database_id" translatable="false">(default)</string>
 </resources>
