@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - feature/question-uploader-admin
     paths:
       - "app/**"
       - "gradle/**"
