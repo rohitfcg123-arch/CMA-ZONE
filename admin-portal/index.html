@@ -28,7 +28,7 @@ import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signInWithPopup,Go
 import {getFirestore,collection,getDocs,doc,setDoc,updateDoc,serverTimestamp,query,where} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import {getStorage,ref,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
 const firebaseConfig={apiKey:"AIzaSyAVQkKqdni77OhFYJNBMj2Skso0eAh9vlY",authDomain:"cma-zone.firebaseapp.com",projectId:"cma-zone",storageBucket:"cma-zone.firebasestorage.app"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app);
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app,"ai-studio-android-cmazone-7d47290a-133e-4af6-b43e-1e6c9e205c45"),storage=getStorage(app);
 let drafts=[],answerRows=[],existing=[],currentUser=null;
 const $=id=>document.getElementById(id),msg=(id,t,kind="")=>{$(id).textContent=t;$(id).className="status "+kind};
 const norm=s=>String(s??"").trim().toLowerCase();
