@@ -487,7 +487,7 @@ fun SubjectiveRunScreen(
                                     modifier = Modifier.padding(10.dp)
                                 )
                             }
-                            if (!q.modelAnswer.isNullOrBlank()) {
+                            if (!q.modelAnswer.isNullOrBlank() || !q.answerFileUrl.isNullOrBlank()) {
                                 Spacer(modifier = Modifier.height(6.dp))
                                 TextButton(onClick = { showModelAnswer = !showModelAnswer }) {
                                     Text(
@@ -503,11 +503,20 @@ fun SubjectiveRunScreen(
                                         border = BorderStroke(1.dp, BrandGreen.copy(alpha = 0.35f)),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        FormattedQuestionText(
-                                            plainText = q.modelAnswer,
-                                            htmlText = q.modelAnswer,
-                                            modifier = Modifier.padding(12.dp)
-                                        )
+                                        Column(modifier = Modifier.padding(12.dp)) {
+                                            if (!q.modelAnswer.isNullOrBlank()) {
+                                                FormattedQuestionText(
+                                                    plainText = q.modelAnswer,
+                                                    htmlText = q.modelAnswer,
+                                                    modifier = Modifier.fillMaxWidth()
+                                                )
+                                            }
+                                            if (!q.answerFileUrl.isNullOrBlank()) {
+                                                TextButton(onClick = { uriHandler.openUri(q.answerFileUrl) }) {
+                                                    Text(q.answerFileName?.let { "Open suggested answer: $it" } ?: "Open suggested answer attachment")
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
