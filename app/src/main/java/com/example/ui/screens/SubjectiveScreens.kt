@@ -437,6 +437,7 @@ fun SubjectiveRunScreen(
                 } else {
                     itemsIndexed(paperQuestions) { idx, q ->
                         var showModelAnswer by remember(q.id) { mutableStateOf(false) }
+                        val uriHandler = LocalUriHandler.current
                         SectionCard {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -512,7 +513,7 @@ fun SubjectiveRunScreen(
                                                 )
                                             }
                                             if (!q.answerFileUrl.isNullOrBlank()) {
-                                                TextButton(onClick = { uriHandler.openUri(q.answerFileUrl) }) {
+                                                TextButton(onClick = { q.answerFileUrl?.let { uriHandler.openUri(it) } }) {
                                                     Text(q.answerFileName?.let { "Open suggested answer: $it" } ?: "Open suggested answer attachment")
                                                 }
                                             }
