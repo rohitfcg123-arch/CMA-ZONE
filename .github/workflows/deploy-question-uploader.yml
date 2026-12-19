@@ -2,15 +2,6 @@ name: Deploy CMA Zone Question Uploader
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - feature/question-uploader-admin
-    paths:
-      - "admin-portal/**"
-      - "firebase.json"
-      - "firestore.rules"
-      - "storage.rules"
-      - ".github/workflows/deploy-question-uploader.yml"
 
 permissions:
   contents: read
