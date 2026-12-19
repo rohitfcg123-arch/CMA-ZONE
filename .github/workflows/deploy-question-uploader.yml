@@ -2,6 +2,9 @@ name: Deploy CMA Zone Question Uploader
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/question-uploader-admin
 
 permissions:
   contents: read
@@ -31,13 +34,14 @@ jobs:
 
       - name: Authenticate to Firebase
         env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CMA_ZONE }}
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
         run: |
-          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
-            echo "::error::Missing GitHub Actions secret FIREBASE_SERVICE_ACCOUNT_CMA_ZONE"
+          if [ -z "$GCP_SA_KEY" ]; then
+            echo "::error::Missing GitHub Actions secret GCP_SA_KEY"
             exit 1
           fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          printf '%s' "$GCP_SA_KEY" > "$RUNNER_TEMP/firebase-service-account.json"
+          node -e "JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP + '/firebase-service-account.json', 'utf8')); console.log('Service account JSON is valid')"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
 
       - name: Install Firebase CLI
