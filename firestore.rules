@@ -149,6 +149,15 @@ service cloud.firestore {
              data.chapter is string && data.chapter.size() >= 1 && data.chapter.size() <= 200 &&
              data.source is string && data.source.size() >= 1 && data.source.size() <= 40 &&
              (!('attempt' in data) || (data.attempt is string && data.attempt.size() <= 80)) &&
+             (!('questionCategory' in data) || data.questionCategory in ['theory', 'practical']) &&
+             (!('sourceCategory' in data) || data.sourceCategory in ['PYQ', 'MTP', 'RTP', 'MODEL', 'PRACTICE']) &&
+             (!('examSession' in data) || data.examSession in ['', 'June', 'December']) &&
+             (!('examYear' in data) || (data.examYear is int && data.examYear >= 2015 && data.examYear <= 2035)) &&
+             (!('paperCode' in data) || (data.paperCode is string && data.paperCode.size() <= 30)) &&
+             (!('answerFileUrl' in data) || (data.answerFileUrl is string && data.answerFileUrl.size() <= 2000)) &&
+             (!('answerFilePath' in data) || (data.answerFilePath is string && data.answerFilePath.size() <= 500)) &&
+             (!('answerFileName' in data) || (data.answerFileName is string && data.answerFileName.size() <= 255)) &&
+             (!('answerFileType' in data) || (data.answerFileType is string && data.answerFileType.size() <= 150)) &&
              data.marks is int && data.marks >= 0 && data.marks <= 100 &&
              data.question is string && data.question.size() >= 1 && data.question.size() <= 20000 &&
              (!('questionHtml' in data) || (data.questionHtml is string && data.questionHtml.size() <= 25000)) &&
@@ -337,7 +346,7 @@ service cloud.firestore {
                        isValidId(questionId) &&
                        incoming().createdBy == request.auth.uid &&
                        incoming().keys().hasAll(['questionNo', 'course', 'groupName', 'subject', 'chapter', 'source', 'marks', 'question', 'options', 'correctAnswer', 'questionType', 'surfaces', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['questionNo', 'course', 'groupName', 'subject', 'chapter', 'source', 'attempt', 'marks', 'question', 'questionHtml', 'options', 'correctAnswer', 'explanation', 'modelAnswer', 'questionType', 'surfaces', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['questionNo', 'course', 'groupName', 'subject', 'chapter', 'source', 'attempt', 'questionCategory', 'sourceCategory', 'examSession', 'examYear', 'paperCode', 'marks', 'question', 'questionHtml', 'options', 'correctAnswer', 'explanation', 'modelAnswer', 'questionType', 'surfaces', 'status', 'createdBy', 'createdAt', 'updatedAt', 'answerFileUrl', 'answerFilePath', 'answerFileName', 'answerFileType']) &&
                        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
                        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
                        isValidQuestion(incoming());
@@ -347,7 +356,7 @@ service cloud.firestore {
                        incoming().createdBy == existing().createdBy &&
                        incoming().createdAt == existing().createdAt &&
                        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['questionNo', 'course', 'groupName', 'subject', 'chapter', 'source', 'attempt', 'marks', 'question', 'questionHtml', 'options', 'correctAnswer', 'explanation', 'modelAnswer', 'questionType', 'surfaces', 'status', 'updatedAt']);
+                       incoming().diff(existing()).affectedKeys().hasOnly(['questionNo', 'course', 'groupName', 'subject', 'chapter', 'source', 'attempt', 'questionCategory', 'sourceCategory', 'examSession', 'examYear', 'paperCode', 'marks', 'question', 'questionHtml', 'options', 'correctAnswer', 'explanation', 'modelAnswer', 'questionType', 'surfaces', 'status', 'answerFileUrl', 'answerFilePath', 'answerFileName', 'answerFileType', 'updatedAt']);
       allow delete: if isAdmin() && isValidId(questionId);
     }
     // Published remote presentation config. Students can read; only verified admins can publish.
