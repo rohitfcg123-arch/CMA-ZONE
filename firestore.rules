@@ -359,6 +359,22 @@ service cloud.firestore {
                        incoming().diff(existing()).affectedKeys().hasOnly(['questionNo', 'course', 'groupName', 'subject', 'chapter', 'source', 'attempt', 'questionCategory', 'sourceCategory', 'examSession', 'examYear', 'paperCode', 'marks', 'question', 'questionHtml', 'options', 'correctAnswer', 'explanation', 'modelAnswer', 'questionType', 'surfaces', 'status', 'answerFileUrl', 'answerFilePath', 'answerFileName', 'answerFileType', 'updatedAt']);
       allow delete: if isAdmin() && isValidId(questionId);
     }
+    // Admin-managed CMA course syllabus catalog.
+    match /courseCatalog/{catalogId} {
+      allow get, list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        isValidId(catalogId) &&
+        request.resource.data.keys().hasAll(['course', 'subjects', 'updatedBy', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly(['course', 'subjects', 'updatedBy', 'updatedAt']) &&
+        request.resource.data.course in ['CMA Foundation', 'CMA Intermediate', 'CMA Final'] &&
+        request.resource.data.subjects is list &&
+        request.resource.data.subjects.size() <= 200 &&
+        request.resource.data.updatedBy == request.auth.uid &&
+        request.resource.data.updatedAt is timestamp &&
+        request.resource.data.updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(catalogId);
+    }
+
     // Published remote presentation config. Students can read; only verified admins can publish.
     match /appConfig/publicUi {
       allow get: if isSignedIn();
